@@ -5043,6 +5043,26 @@
             // ==========================================
             // FLUJO DE LA MISIÓN
             // ==========================================
+            // 28/11 (papà): si para a mig bloc (p. ex. perquè no se sentia), en tornar-hi el mateix dia continua a la mateixa
+            // pregunta: les que ja ha fet no tornen, i les que ha fallat tornen al final, com si no hagués parat.
+            // Només als blocs de triar, que ja guarden la pregunta sencera (es pot desar tal qual).
+            const REPREN_TIPUS = [...TRIA_TIPUS, 'bio', 'socials'];
+            function enCursoDelBloc() {
+                if (enPrueba() || !sesion || sesion.encadenada || !REPREN_TIPUS.includes(bloqueActual().tipo)) return null;
+                const p = leerPlan(), ec = p.enCurso;
+                return ec && ec.id === sesion.mision.id && ec.fecha === hoy() && ec.bloque === sesion.iBloque ? p : null;
+            }
+            function guardarCola() {
+                const p = enCursoDelBloc();
+                if (!p || !Array.isArray(sesion.fijos)) return;
+                p.enCurso.cola = { tipo: bloqueActual().tipo, fijos: sesion.fijos.slice(sesion.hechos) };
+                try { guardarPlan(p); } catch (e) {}
+            }
+            function colaGuardada() {
+                const p = enCursoDelBloc(), c = p && p.enCurso.cola;
+                return c && c.tipo === bloqueActual().tipo && Array.isArray(c.fijos) && c.fijos.length ? c.fijos : null;
+            }
+
             function bloqueGuardado(m) {
                 const p = leerPlan();
                 // Només si va parar avui: una missió d'un altre dia (amb uns altres blocs) torna a començar pel principi
@@ -5172,6 +5192,8 @@
                 } else {
                     sesion.fijos = null;
                 }
+                const cola = colaGuardada();
+                if (cola) sesion.fijos = cola;
                 sesion.total = sesion.fijos ? sesion.fijos.length : b.n;
                 document.getElementById('game-badge-ciclo').textContent = b.tipo === 'grafia' ? `Exercici ${b.bloc + 1}` : infoBloque(b).nombre;
                 opCardEl.classList.remove('bloc-rosa', 'bloc-lila', 'bloc-blau', 'bloc-verd');
@@ -5635,6 +5657,7 @@
                     }
                     return;
                 }
+                guardarCola();
                 item = crearItem();
                 isEvaluating = false;
                 currentInput = '';

@@ -923,3 +923,52 @@ test.describe('Des del 25/11: català, diftongs, hiat i dièresi', () => {
         await expect(page.locator('#tema1-opcions .tema1-btn').first()).toBeEnabled({ timeout: 12000 });
     });
 });
+
+test.describe('Si para a mig bloc (papà 28/11), en tornar-hi el mateix dia continua a la mateixa pregunta', () => {
+    const BLOCS = [{ tipo: 'angles' }, { tipo: 'catdif' }];
+    const estat = dia => ({ plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 0, fecha: dia, bloques: BLOCS } } });
+    async function fes3(page) {
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toHaveText('English');
+        await page.click('#btn-intro-vamos');
+        let anterior = 'null';
+        const fetes = [];
+        for (let i = 0; i < 3; i++) {
+            const t = await seguent(page, anterior);
+            fetes.push(t.texto);
+            await page.click(`#tema1-opcions button[data-opcio="${t.esperado.replace(/"/g, '\\"')}"]`);
+            anterior = JSON.stringify(t);
+        }
+        const quarta = await seguent(page, anterior);
+        const cola = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')).enCurso.cola.fijos);
+        return { fetes, quarta, cola };
+    }
+
+    test('anglès: fa 3 preguntes i tanca; en tornar-hi, continua per la 4a i les 3 fetes ja no hi són', async ({ page }) => {
+        await preparar(page, '2026-11-28', { angles: true }, estat('2026-11-28'));
+        const { fetes, quarta, cola } = await fes3(page);
+        expect(cola[0].preg).toBe(quarta.texto);
+        await page.reload();
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toHaveText('English');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => (await actual(page) || {}).texto).toBe(quarta.texto);
+        const ara = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')).enCurso.cola.fijos.map(f => f.preg));
+        expect(ara).toEqual(cola.map(f => f.preg));
+        for (const f of fetes) expect(ara).not.toContain(f);
+    });
+
+    test('l\'endemà, el bloc que va quedar a mitges torna a començar amb les preguntes del dia', async ({ page }) => {
+        await preparar(page, '2026-11-28', { angles: true }, estat('2026-11-28'));
+        await fes3(page);
+        await page.clock.setFixedTime(new Date('2026-11-29T17:00:00'));
+        await page.reload();
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toHaveText('English');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => !!(await actual(page))).toBe(true);
+        const ec = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')).enCurso);
+        expect(ec.fecha).toBe('2026-11-29');
+        expect(ec.cola.fijos.length).toBe(await page.evaluate(() => window.__itemsAngles().length));
+    });
+});
