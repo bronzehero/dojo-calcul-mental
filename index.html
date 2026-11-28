@@ -4389,7 +4389,7 @@
             // ==========================================
             // SONIDO (Web Audio API) Y VOZ
             // ==========================================
-            let audioCtx = null;
+            let audioCtx = null, audioCtxRecrear = false;
             // 28/11: «a l'anglès no se sent». A l'iPad, si la pantalla es bloqueja o arriba una notificació, el so queda
             // «interrupted» (no «suspended») i abans no es tornava a engegar: tot callat fins a recarregar.
             // Ara es torna a engegar sempre que no estigui «running», i a cada toc de pantalla, no només al primer.
@@ -4398,8 +4398,15 @@
                 try {
                     if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
                 } catch (e) {}
+                // 28/11 nit: si «resume» no el torna a engegar (l'iPad el deixa penjat), al següent toc se'n fa un de nou
+                if (audioCtx && audioCtxRecrear) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+                audioCtxRecrear = false;
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state !== 'running') { try { audioCtx.resume().catch(() => {}); } catch (e) {} }
+                if (audioCtx.state !== 'running') {
+                    const ctx = audioCtx;
+                    try { ctx.resume().catch(() => { if (ctx === audioCtx) audioCtxRecrear = true; }); } catch (e) { audioCtxRecrear = true; }
+                    setTimeout(() => { if (ctx === audioCtx && ctx.state !== 'running') audioCtxRecrear = true; }, 1500);
+                }
                 return audioCtx;
             }
             window.__estatAudio = () => audioCtx ? audioCtx.state : null;
@@ -4436,6 +4443,7 @@
             // Desbloqueo garantizado de AudioContext en iPad / iOS Safari
             function unlockAudio() {
                 try { despertarAudio(); } catch (e) {}
+                try { desbloquejarVeuEl(); } catch (e) {}
             }
             ['touchstart', 'touchend', 'click'].forEach(evt => {
                 window.addEventListener(evt, unlockAudio, { passive: true });
@@ -4449,9 +4457,50 @@
                 return h.toString(16).padStart(8, '0');
             }
             let veuDisponibles = new Set();
-            fetch('veu/index.json').then(r => (r.ok ? r.json() : [])).then(l => { veuDisponibles = new Set(l); }).catch(() => {});
+            // Si la llista no arriba (sense xarxa en obrir-lo), es torna a demanar cada vez que ha de parlar
+            let veuIndexCarregat = false;
+            function carregarIndexVeu() {
+                return fetch('veu/index.json').then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+                    .then(l => { veuDisponibles = new Set(l); veuIndexCarregat = true; }).catch(() => {});
+            }
+            carregarIndexVeu();
             const veuBuffers = new Map();
             let veuSonant = null, veuTorn = 0;
+
+            // 28/11 nit (papà: «no suena, ni dándole al botón»): a mitja sessió, a l'iPad, el so del Web Audio es quedava mut
+            // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
+            // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
+            // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
+            const VERSIO_APP = '2026-11-28c';
+            const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+            const veuEl = new Audio();
+            veuEl.preload = 'auto';
+            veuEl.setAttribute('playsinline', '');
+            let veuElDesbloquejat = false;
+            // El primer toc «desbloqueja» l'<audio> amb un silenci: després ja pot sonar sol (la pregunta, la frase en acabar)
+            function desbloquejarVeuEl() {
+                if (veuElDesbloquejat || !veuEl.paused) return;
+                veuElDesbloquejat = true;
+                try {
+                    veuEl.src = SILENCI_WAV;
+                    const p = veuEl.play();
+                    if (p && p.catch) p.catch(() => { if (veuEl.src === SILENCI_WAV) veuElDesbloquejat = false; });
+                } catch (e) { veuElDesbloquejat = false; }
+            }
+            let veuAvisos = 0;
+            function avisVeu(clau, via, err) {
+                if (enPrueba() || veuAvisos >= 20) return;
+                veuAvisos++;
+                const que = err == null ? '' : String(err.name || err.message || err).slice(0, 60);
+                try {
+                    guardarEvento({ modulo: 'veu', item: clau, respuesta: via, correcta: false, detalle: {
+                        err: que, ctx: audioCtx ? audioCtx.state : null, sessio: navigator.audioSession ? navigator.audioSession.type : null,
+                        index: veuIndexCarregat, versio: VERSIO_APP, mision: sesion && sesion.mision ? sesion.mision.id : null } });
+                } catch (e) {}
+            }
+            window.__veuLog = [];
+            window.__hablar = t => hablar(t);
+            window.__veuSonant = () => veuSonant;
 
             function callarVeu() {
                 veuTorn++;
@@ -4460,31 +4509,84 @@
                 try { speechSynthesis.cancel(); } catch (e) {}
             }
 
-            async function hablar(texto) {
+            // El que sona ara: es pot parar i avisa quan acaba (onended), vagi per on vagi
+            function nouSo() {
+                const so = { onended: null, parat: false, src: null,
+                    stop() {
+                        so.parat = true;
+                        try { if (!veuEl.paused) veuEl.pause(); } catch (e) {}
+                        try { if (so.src) so.src.stop(); } catch (e) {}
+                    } };
+                return so;
+            }
+            function soAcabat(so) {
+                if (veuSonant !== so || so.parat) return;
+                veuSonant = null;
+                if (so.onended) so.onended();
+            }
+
+            function hablar(texto) {
                 callarVeu();
                 const torn = veuTorn;
                 const clau = claveVeu(texto);
+                if (!veuIndexCarregat) carregarIndexVeu();
                 if (veuDisponibles.has(clau)) {
-                    try {
-                        despertarAudio();
-                        let buf = veuBuffers.get(clau);
-                        if (!buf) {
-                            const r = await fetch(`veu/${clau}.mp3`);
-                            buf = await audioCtx.decodeAudioData(await r.arrayBuffer());
-                            veuBuffers.set(clau, buf);
-                        }
-                        if (torn !== veuTorn) return;
-                        const src = audioCtx.createBufferSource();
-                        src.buffer = buf;
-                        src.connect(audioCtx.destination);
-                        src.start();
-                        veuSonant = src;
-                        return;
-                    } catch (e) {
-                        if (torn !== veuTorn) return;
-                    }
+                    const so = nouSo();
+                    veuSonant = so;
+                    sonarAmbElement(so, clau, torn, texto);
+                    return Promise.resolve();
                 }
                 vozSistema(texto);
+                return Promise.resolve();
+            }
+
+            // Primer l'<audio>: s'engega dins del mateix toc (sense esperar res), que és el que l'iPad deixa sonar segur
+            function sonarAmbElement(so, clau, torn, texto) {
+                const viu = () => veuSonant === so && !so.parat && torn === veuTorn;
+                let fallat = false;
+                const falla = err => {
+                    if (fallat || !viu()) return;
+                    fallat = true;
+                    avisVeu(clau, 'element', err);
+                    sonarAmbWebAudio(so, clau, torn, texto);
+                };
+                veuEl.onended = () => { if (!fallat) soAcabat(so); };
+                veuEl.onerror = () => falla(veuEl.error ? `media ${veuEl.error.code}` : 'error');
+                window.__veuLog.push({ clau, via: 'element' });
+                try {
+                    try { despertarAudio(); } catch (e) {}
+                    veuEl.src = `veu/${clau}.mp3`;
+                    const p = veuEl.play();
+                    if (p && p.then) p.then(() => { veuElDesbloquejat = true; }, falla);
+                } catch (e) { falla(e); }
+            }
+
+            async function sonarAmbWebAudio(so, clau, torn, texto) {
+                const viu = () => veuSonant === so && !so.parat && torn === veuTorn;
+                window.__veuLog.push({ clau, via: 'webaudio' });
+                try {
+                    const ctx = despertarAudio();
+                    let buf = veuBuffers.get(clau);
+                    if (!buf) {
+                        const r = await fetch(`veu/${clau}.mp3`);
+                        if (!r.ok) throw new Error(`http ${r.status}`);
+                        buf = await ctx.decodeAudioData(await r.arrayBuffer());
+                        veuBuffers.set(clau, buf);
+                    }
+                    if (!viu()) return;
+                    const src = ctx.createBufferSource();
+                    src.buffer = buf;
+                    src.connect(ctx.destination);
+                    src.onended = () => soAcabat(so);
+                    src.start();
+                    so.src = src;
+                    if (ctx.state !== 'running') avisVeu(clau, 'webaudio', `ctx ${ctx.state}`);
+                } catch (e) {
+                    if (!viu()) return;
+                    avisVeu(clau, 'webaudio', e);
+                    veuSonant = null;
+                    vozSistema(texto);
+                }
             }
             // La pregunta en veu (tests de triar, des del 24/11): les respostes s'obren quan acaba de sonar.
             // Si no hi ha MP3 o no sona, s'obren igualment al cap d'una estona (segons la llargada).
@@ -5046,7 +5148,12 @@
             // 28/11 (papà): si para a mig bloc (p. ex. perquè no se sentia), en tornar-hi el mateix dia continua a la mateixa
             // pregunta: les que ja ha fet no tornen, i les que ha fallat tornen al final, com si no hagués parat.
             // Només als blocs de triar, que ja guarden la pregunta sencera (es pot desar tal qual).
-            const REPREN_TIPUS = [...TRIA_TIPUS, 'bio', 'socials'];
+            // Les paraules i les frases es guarden pel nom (id) i es tornen a buscar a la llista en continuar.
+            const REPREN_PER_ID = {
+                paraules: { desa: x => ({ id: x.w.id, fase: x.fase }), torna: x => { const w = PARAULES.find(p => p.id === x.id); return w && { w, fase: x.fase }; } },
+                frases: { desa: x => ({ id: x.f.id, mode: x.mode }), torna: x => { const f = FRASES_EN.find(p => p.id === x.id); return f && { f, mode: x.mode }; } }
+            };
+            const REPREN_TIPUS = [...TRIA_TIPUS, 'bio', 'socials', ...Object.keys(REPREN_PER_ID)];
             function enCursoDelBloc() {
                 if (enPrueba() || !sesion || sesion.encadenada || !REPREN_TIPUS.includes(bloqueActual().tipo)) return null;
                 const p = leerPlan(), ec = p.enCurso;
@@ -5055,12 +5162,17 @@
             function guardarCola() {
                 const p = enCursoDelBloc();
                 if (!p || !Array.isArray(sesion.fijos)) return;
-                p.enCurso.cola = { tipo: bloqueActual().tipo, fijos: sesion.fijos.slice(sesion.hechos) };
+                const tipo = bloqueActual().tipo, r = REPREN_PER_ID[tipo];
+                const resta = sesion.fijos.slice(sesion.hechos);
+                p.enCurso.cola = { tipo, fijos: r ? resta.map(r.desa) : resta };
                 try { guardarPlan(p); } catch (e) {}
             }
             function colaGuardada() {
                 const p = enCursoDelBloc(), c = p && p.enCurso.cola;
-                return c && c.tipo === bloqueActual().tipo && Array.isArray(c.fijos) && c.fijos.length ? c.fijos : null;
+                if (!c || c.tipo !== bloqueActual().tipo || !Array.isArray(c.fijos) || !c.fijos.length) return null;
+                const r = REPREN_PER_ID[c.tipo];
+                const fijos = r ? c.fijos.map(r.torna).filter(Boolean) : c.fijos;
+                return fijos.length ? fijos : null;
             }
 
             function bloqueGuardado(m) {
@@ -7840,6 +7952,24 @@
                 const modal = document.getElementById('cell-modal');
                 if (e.target === modal) modal.style.display = 'none';
             });
+
+            // 28/11 nit: amb el Dojo obert d'abans a l'iPad, els arreglos no arriben fins que es recarrega la pàgina.
+            // En obrir-lo o tornar-hi (i a la pantalla d'inici, mai a mitja pregunta), mira si n'hi ha una versió nova i,
+            // si n'hi ha, es recarrega sola. La missió a mitges no es perd: es guarda a cada bloc i a cada pregunta.
+            async function mirarVersioNova() {
+                if (location.protocol === 'file:' || PRUEBA_POR_URL || screens.home.style.display === 'none') return;
+                try {
+                    const r = await fetch(`${location.pathname}?v=${Date.now()}`, { cache: 'no-store' });
+                    if (!r.ok) return;
+                    const m = (await r.text()).match(/const VERSIO_APP = '([^']+)'/);
+                    if (!m || m[1] === VERSIO_APP || sessionStorage.getItem('dojo_recarregat') === m[1]) return;
+                    sessionStorage.setItem('dojo_recarregat', m[1]);
+                    if (screens.home.style.display !== 'none') location.replace(`${location.pathname}?v=${encodeURIComponent(m[1])}`);
+                } catch (e) {}
+            }
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mirarVersioNova(); });
+            window.addEventListener('pageshow', () => mirarVersioNova());
+            window.__versioApp = () => VERSIO_APP;
 
             // ==========================================
             // INICIALIZACIÓN

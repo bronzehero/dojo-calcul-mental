@@ -958,6 +958,31 @@ test.describe('Si para a mig bloc (papà 28/11), en tornar-hi el mateix dia cont
         for (const f of fetes) expect(ara).not.toContain(f);
     });
 
+    test('paraules (28/11 nit: va parar al dictat d\'anglès): continua a la mateixa paraula; les fetes no tornen', async ({ page }) => {
+        const est = estat('2026-11-28');
+        est.plan.enCurso.bloques = [{ tipo: 'paraules' }, { tipo: 'catdif' }];
+        await preparar(page, '2026-11-28', { paraules: true }, est);
+        await page.click('#btn-start-game');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => !!(await page.evaluate(() => window.__paraulaActual()))).toBe(true);
+        const cola = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')).enCurso.cola);
+        expect(cola.tipo).toBe('paraules');
+        expect(cola.fijos.length).toBeGreaterThan(1);
+        expect((await page.evaluate(() => window.__paraulaActual())).id).toBe(cola.fijos[0].id);
+        // Com si ja hagués fet la primera i hagués tancat
+        await page.evaluate(() => {
+            const p = JSON.parse(localStorage.getItem('dojo_plan'));
+            p.enCurso.cola.fijos = p.enCurso.cola.fijos.slice(1);
+            localStorage.setItem('dojo_plan', JSON.stringify(p));
+        });
+        await page.reload();
+        await page.click('#btn-start-game');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => (await page.evaluate(() => window.__paraulaActual()) || {}).id).toBe(cola.fijos[1].id);
+        const ara = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')).enCurso.cola.fijos);
+        expect(ara).toEqual(cola.fijos.slice(1));
+    });
+
     test('l\'endemà, el bloc que va quedar a mitges torna a començar amb les preguntes del dia', async ({ page }) => {
         await preparar(page, '2026-11-28', { angles: true }, estat('2026-11-28'));
         await fes3(page);
