@@ -49,6 +49,8 @@ def para_decir(t):
     # Solo cambia cómo se pronuncia; la clave sale del texto tal cual
     t = t.replace('×', ' per ').replace('−', ' menys ').replace('=', ' és ').replace('+', ' més ')
     t = t.replace('«', '').replace('»', '')
+    # «el meu / la meva»: la Matxa no coneix la barra (28/11)
+    t = t.replace(' / ', ', ')
     # El nom del grup, a l'anglesa («cat's eye»), no lletrejat en català
     t = t.replace('KATSEYE', 'Cats ai')
     # Noms i paraules angleses de música i cinema (24/11, comprovat amb Whisper): escrits com sonen

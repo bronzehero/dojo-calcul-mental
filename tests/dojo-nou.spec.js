@@ -924,6 +924,34 @@ test.describe('Des del 25/11: català, diftongs, hiat i dièresi', () => {
     });
 });
 
+test.describe('Anglès 28-29/11 (papà: sí, fins a l\'examen del 30/11): la pregunta també sona', () => {
+    test('el 29/11 la pregunta sona (en anglès, amb el forat com a pausa); el 30/11 ja no', async ({ page }) => {
+        await preparar(page, '2026-11-29', { angles: true });
+        const veus = await page.evaluate(() => window.__itemsAngles().map(x => window.__veuPregAngles(x.preg)));
+        expect(veus.length).toBeGreaterThan(5);
+        for (const v of veus) {
+            expect(v).not.toMatch(/_{2}|= \?/);
+            if (v.startsWith('[en] ')) expect(v).not.toMatch(/\((meu|teu|d'ell|d'ella|nostre|d'ells)\)/);
+        }
+        expect(await page.evaluate(() => window.__veuPregAngles("(d'ella) ___ hair is curly."))).toBe('[en] … hair is curly.');
+        expect(await page.evaluate(() => window.__veuPregAngles('He\'s got = ?'))).toBe('[en] He\'s got.');
+        expect(await page.evaluate(() => window.__veuPregAngles('Ella té pigues.'))).toBe('Ella té pigues.');
+        await page.click('#btn-start-game');
+        while ((await page.locator('#intro-titulo').textContent()) !== 'English') await page.waitForTimeout(100);
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => (await actual(page) || {}).veuPreg).toBeTruthy();
+        await expect(page.locator('#btn-escoltar-tonica')).toBeVisible();
+    });
+    test('el 30/11 (el dia de l\'examen) ja no sona', async ({ page }) => {
+        await preparar(page, '2026-11-30', { angles: true });
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toHaveText('English');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(async () => !!(await actual(page))).toBe(true);
+        expect((await actual(page)).veuPreg).toBeNull();
+    });
+});
+
 test.describe('Si para a mig bloc (papà 28/11), en tornar-hi el mateix dia continua a la mateixa pregunta', () => {
     const BLOCS = [{ tipo: 'angles' }, { tipo: 'catdif' }];
     const estat = dia => ({ plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 0, fecha: dia, bloques: BLOCS } } });

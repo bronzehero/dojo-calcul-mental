@@ -3458,7 +3458,19 @@
             // Des del 24/11 la pregunta sona sola, les respostes es poden tocar quan acaba i «Torna-la a escoltar» la repeteix.
             // Cada bloc nou de triar en català s'afegeix aquí (i les preguntes, a __textosVeu).
             const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif'];
-            const llegeixPregunta = tipo => LLEGIR_PREG_TIPUS.includes(tipo) && hoy() >= LLEGIR_PREG_DES_DE;
+            // 28/11 (papà: «sí»): fins a l'examen d'anglès (dl. 30/11, 8:00) la pregunta d'anglès també sona; després, com abans
+            // (la llegeix ella fluixet i, en contestar, sent la frase sencera).
+            const ANGLES_LLEGIR = ['2026-11-28', '2026-11-29'];
+            const llegeixPregunta = tipo => (LLEGIR_PREG_TIPUS.includes(tipo) && hoy() >= LLEGIR_PREG_DES_DE) ||
+                (tipo === 'angles' && hoy() >= ANGLES_LLEGIR[0] && hoy() <= ANGLES_LLEGIR[1]);
+            // La part en anglès, amb veu anglesa: sense la pista en català del davant, el forat com una pausa i «= ?» fora.
+            // Les que són en català («Ella té pigues.», «Per dir com ets:»), amb la veu catalana, tal qual.
+            const veuPregAngles = p => {
+                const net = p.replace(/^\([^)]*\)\s*/, '');
+                const en = /_{2,}|=\s*\?\s*$/.test(net) ||
+                    (/^[A-Za-z0-9' ,.?!]+$/.test(net) && /\b(is|are|am|got|there|you|he|she|I|have|has)\b/.test(net));
+                return en ? '[en] ' + net.replace(/\s*=\s*\?\s*$/, '.').replace(/\s*_{2,}\s*/g, ' … ').replace(/^ … /, '… ').trim() : p;
+            };
 
             // FRASES EN ANGLÈS (papà, 17/11): frases curtíssimes (3-5 paraules), només del que ha estudiat.
             // Primer «escolta i escriu» (dictat); quan una li surt bé a la primera, passa a «tradueix» (del català a l'anglès).
@@ -4471,7 +4483,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-11-28c';
+            const VERSIO_APP = '2026-11-28d';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4631,6 +4643,7 @@
             window.__itemsBio = () => itemsBio().map(x => ({ bloc: x.bloc, preg: x.preg }));
             window.__itemsSa2 = () => itemsSa2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, num: !!x.num, op: x.op, titol: x.titol }));
             window.__itemsAngles = () => itemsAngles().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, veu: x.veu }));
+            window.__veuPregAngles = veuPregAngles;
             window.__itemsMusica = () => itemsMusica().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, any: x.any, explica: x.explica }));
             window.__anotarTria = (clau, it, ok) => anotarTria(clau, it, ok);
             window.__itemsCastu2 = () => itemsCastu2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona }));
@@ -4709,6 +4722,9 @@
                 }));
                 // Des del 13/11: múltiples i divisors, tònica, bio i anglès (amb o sense cadascun, i el laboratori i les paraules els dies fluixos)
                 ANGLES_PREGUNTES.forEach(x => t.add(fitxaAngles(x).veu));
+                // 28-29/11: la pregunta d'anglès en veu (fins a l'examen), també les de triar frases (bloc 10)
+                ANGLES_PREGUNTES.forEach(x => t.add(veuPregAngles(x[1])));
+                FRASES_EN.filter(f => FRASES_TRIA_ALTRES[f.forat]).forEach(f => t.add(veuPregAngles(`${f.ca} Digues-les fluixet: quina sona bé?`)));
                 // Des del 24/11, la pregunta de música en veu
                 [...MUSICA_PREGUNTES, ...MUSICA_PAPER, ...MU_ANYS].forEach(x => t.add(x[1]));
                 // i les de triar de mates (SA2): vocabulari de cada fet de la taula, regles i primers
@@ -5718,7 +5734,7 @@
                         preg: tipo === 'angles' && (x.bloc === 3 || (x.bloc === 5 && !x.preg.endsWith(':'))) ? 'Com s\'escriu en anglès?'
                             : tipo === 'angles' && x.bloc >= 4 ? 'Quina està bé?' : 'Quina és la bona?',
                         opcions: shuffle([x.bona, ...x.altres]), solucio: x.bona, explica: x.explica, veu: x.veu, fix: x,
-                        veuPreg: llegeixPregunta(tipo) ? x.preg : null, escoltat: 0 };
+                        veuPreg: llegeixPregunta(tipo) ? (tipo === 'angles' ? veuPregAngles(x.preg) : x.preg) : null, escoltat: 0 };
                 }
                 if (tipo === 'bio') {
                     const x = sesion.fijos[sesion.hechos];
