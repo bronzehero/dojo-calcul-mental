@@ -115,10 +115,10 @@ test.describe('El Dojo des del 13/11', () => {
         const repas = await page.evaluate(() => window.__itemsParaules());
         expect(repas.length).toBeGreaterThan(0);
         expect(repas.every(x => x.id.startsWith('en-'))).toBe(true);
-        // L'examen de la Unit 1 passa del divendres 27 al dilluns 30/11 (8 h): el cap de setmana encara hi són
-        await preparar(page, '2026-11-29');
-        expect((await page.evaluate(() => window.__itemsParaules())).every(x => x.id.startsWith('en-'))).toBe(true);
+        // L'examen de la Unit 1 passa del divendres 27 al dimarts 1/12 (8 h): fins al dilluns 30 encara hi són
         await preparar(page, '2026-11-30');
+        expect((await page.evaluate(() => window.__itemsParaules())).every(x => x.id.startsWith('en-'))).toBe(true);
+        await preparar(page, '2026-12-01');
         expect((await page.evaluate(() => window.__itemsParaules())).some(x => x.id.startsWith('en-'))).toBe(false);
     });
 
@@ -942,8 +942,8 @@ test.describe('Anglès 28-29/11 (papà: sí, fins a l\'examen del 30/11): la pre
         await expect.poll(async () => (await actual(page) || {}).veuPreg).toBeTruthy();
         await expect(page.locator('#btn-escoltar-tonica')).toBeVisible();
     });
-    test('el 30/11 (el dia de l\'examen) ja no sona', async ({ page }) => {
-        await preparar(page, '2026-11-30', { angles: true });
+    test('l\'1/12 (el dia de l\'examen; el 30/11 no es va fer) ja no sona', async ({ page }) => {
+        await preparar(page, '2026-12-01', { angles: true });
         await page.click('#btn-start-game');
         await expect(page.locator('#intro-titulo')).toHaveText('English');
         await page.click('#btn-intro-vamos');
