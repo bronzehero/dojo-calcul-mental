@@ -1025,3 +1025,27 @@ test.describe('Si para a mig bloc (papà 28/11), en tornar-hi el mateix dia cont
         expect(ec.cola.fijos.length).toBe(await page.evaluate(() => window.__itemsAngles().length));
     });
 });
+
+// 30/11 (papà): examen d'anglès fet, el de català el dc 2/12. Avui comença de nou (res del diumenge), català primer i el doble,
+// i de l'anglès només la base i poca.
+test.describe('30/11 i 1/12: empenta al català, poc anglès i sense el que va quedar del diumenge', () => {
+    const AMB = { ...TOTS, catdif: true, frases: true };
+    const diumenge = { plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 1, fecha: '2026-11-29', bloques: [{ tipo: 'sa2' }, { tipo: 'angles' }, { tipo: 'catdif' }, { tipo: 'frases' }] } } };
+    test('el 30/11: català el primer, 12 de català, 6 d\'anglès (be, have got, there is/are), 3 frases; res «d\'ahir»', async ({ page }) => {
+        await preparar(page, '2026-11-30', AMB, diumenge);
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const p = await pasos(page);
+        expect(p[0]).toContain('Català: diftongs');
+        expect(p.join(' | ')).not.toContain('ahir');
+        const n = await page.evaluate(() => ({ cat: window.__itemsCatdif(), en: window.__itemsAngles(), fr: window.__itemsFrases() }));
+        expect(n.cat.map(x => x.bloc).sort()).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4]);
+        expect(n.en.length).toBe(6);
+        expect(n.fr.length).toBeLessThanOrEqual(3);
+    });
+    test('el 2/12 el català ja no hi és, ni tan sols si va quedar a mitges l\'1/12', async ({ page }) => {
+        const dimarts = { ...diumenge.plan, enCurso: { ...diumenge.plan.enCurso, fecha: '2026-12-01', bloque: 0, bloques: [{ tipo: 'catdif' }, { tipo: 'sa2' }] } };
+        await preparar(page, '2026-12-02', AMB, { plan: dimarts });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        expect((await pasos(page)).join(' | ')).not.toContain('Català: diftongs');
+    });
+});

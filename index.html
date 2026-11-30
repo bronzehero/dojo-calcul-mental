@@ -3119,7 +3119,10 @@
             // 23/11 tarda: l'examen del 27/11 demana un email informal → des del 24/11, 3 del bloc 11 (formal o informal),
             // un menys del 7 i del 9.
             const ANGLES_FORMAL_DES_DE = '2026-11-24';
-            const anglesPerDia = () => ANGLES_PER_DIA[hoy()] || (hoy() >= ANGLES_FORMAL_DES_DE ? [3, 3, 0, 0, 1, 0, 3, 2, 4, 3, 3] : hoy() >= ANGLES_PARAULA_DES_DE ? [3, 3, 0, 0, 1, 0, 4, 2, 5, 3] : hoy() >= ANGLES_BASE_DES_DE ? [5, 5, 0, 0, 2, 0, 6, 3] : hoy() >= ANGLES_THERE_DES_DE ? [3, 4, 3, 0, 1, 0, 6] : hoy() >= ANGLES_UNIT1_DES_DE ? [3, 3, 4, 0, 2, 0] : hoy() >= ANGLES_SENZILL_DES_DE ? [0, 0, 3, 0, 10, 0] : [3, 3, 4, 2, 0, 0]);
+            // 30/11 (papà): examen d'anglès fet; ara empenta al català (examen dc 2/12). De l'anglès, només la base i poca:
+            // be 2, have got 2, there is / are 2 (i 3 frases, no 6).
+            const POC_ANGLES_DES_DE = '2026-11-30';
+            const anglesPerDia = () => ANGLES_PER_DIA[hoy()] || (hoy() >= POC_ANGLES_DES_DE ? [2, 2, 0, 0, 0, 0, 2] : hoy() >= ANGLES_FORMAL_DES_DE ? [3, 3, 0, 0, 1, 0, 3, 2, 4, 3, 3] : hoy() >= ANGLES_PARAULA_DES_DE ? [3, 3, 0, 0, 1, 0, 4, 2, 5, 3] : hoy() >= ANGLES_BASE_DES_DE ? [5, 5, 0, 0, 2, 0, 6, 3] : hoy() >= ANGLES_THERE_DES_DE ? [3, 4, 3, 0, 1, 0, 6] : hoy() >= ANGLES_UNIT1_DES_DE ? [3, 3, 4, 0, 2, 0] : hoy() >= ANGLES_SENZILL_DES_DE ? [0, 0, 3, 0, 10, 0] : [3, 3, 4, 2, 0, 0]);
             const veuAngles = frase => `[en] ${frase}`;
             const fitxaAngles = ([bloc, preg, bona, altres, explica, frase]) => ({ bloc, preg, bona, altres, explica, veu: veuAngles(frase) });
             // 19/11 nit (papà): per parts, com al paper. Mentre treballa el diàleg 1 (jo i tu), al Dojo només I / you i there is / are;
@@ -3448,11 +3451,13 @@
                 [3, 'Cert o fals? La paraula «raïm» porta dièresi.', 'Cert', ['Fals'], cdExplica('ra-ïm', false)],
                 ...CD_PARAULES.filter(x => x[3]).map(([w, sil, dif, mal]) => [4, `Com se separa «${w}»?`, sil, [mal], cdExplica(sil, dif)])
             ];
-            const CATDIF_PER_DIA = [2, 2, 1, 1];
+            // 30/11 i 1/12 (papà: «más push en catalán»): el doble (12) i el primer bloc de la missió, quan encara està fresca
+            const CATDIF_EMPENTA_DES_DE = '2026-11-30';
+            const catdifPerDia = () => hoy() >= CATDIF_EMPENTA_DES_DE ? [4, 4, 2, 2] : [2, 2, 1, 1];
             const itemsCatdif = () => itemsTria('catdif', [1, 2, 3, 4].flatMap(b =>
-                shuffle(CATDIF_PREGUNTES.filter(p => p[0] === b)).slice(0, CATDIF_PER_DIA[b - 1])).map(fitxaTria), 6);
+                shuffle(CATDIF_PREGUNTES.filter(p => p[0] === b)).slice(0, catdifPerDia()[b - 1])).map(fitxaTria), catdifPerDia().reduce((a, b) => a + b, 0));
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
-            const conCatdif = m => ({ ...m, bloques: [...m.bloques, { tipo: 'catdif' }] });
+            const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
             const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif'];
             // Papà (24/11): als tests de triar no arriba a llegir la pregunta i endevina; oral, amb ell, les sap.
             // Des del 24/11 la pregunta sona sola, les respostes es poden tocar quan acaba i «Torna-la a escoltar» la repeteix.
@@ -3555,7 +3560,7 @@
                 const escolta = actives.filter(f => !e(f) || !e(f).escolta);
                 const repas = actives.filter(f => fraseDominada(e(f)) && diesEntre(e(f).ultima, d) >= FRASES_REPAS_CADA);
                 const tria = [...tradueix.slice(0, 3), ...escolta];
-                const llista = [...tria, ...tradueix.slice(3), ...repas].slice(0, FRASES_PER_DIA);
+                const llista = [...tria, ...tradueix.slice(3), ...repas].slice(0, d >= POC_ANGLES_DES_DE ? 3 : FRASES_PER_DIA);
                 return shuffle(llista).map(f => ({ f, mode: modeFrase(e(f)) }));
             }
             function anotarFrase(f, mode, ok) {
@@ -4483,7 +4488,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-11-28d';
+            const VERSIO_APP = '2026-11-30a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -5011,13 +5016,16 @@
 
             // 12/11 (papà): si un dia la missió es queda a mitges, l'endemà primer acaba el que va quedar i després fa la del dia;
             // si tampoc l'acaba, es va acumulant. Per això, des del 13/11, la llista de blocs es guarda en començar la missió.
+            const SENSE_PENDENT = ['2026-11-30', '2026-12-01'];
             function missioAmbPendent(m) {
                 const base = missioDelDia(m);
                 if (!dojoNou(m)) return base;
                 const ec = leerPlan().enCurso;
                 if (!ec || ec.id !== m.id || !Array.isArray(ec.bloques) || !ec.bloques.length) return base;
                 if (ec.fecha === hoy()) return { ...base, bloques: ec.bloques };
-                const resta = ec.bloques.slice(ec.bloque || 0).filter(b => b.tipo !== 'lab' || hoy() <= LAB_FINS).map(b => ({ ...b, ahir: true }));
+                // 30/11 (papà): el que va quedar del diumenge no passa; avui, només la missió d'avui. L'1/12, igual (examen el 2/12)
+                if (SENSE_PENDENT.includes(hoy())) return base;
+                const resta = ec.bloques.slice(ec.bloque || 0).filter(b => (b.tipo !== 'lab' || hoy() <= LAB_FINS) && (b.tipo !== 'catdif' || hoy() <= CATDIF_FINS)).map(b => ({ ...b, ahir: true }));
                 return nomesExamenDema(m, { ...base, bloques: [...resta, ...base.bloques] });
             }
 
