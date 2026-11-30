@@ -1026,13 +1026,27 @@ test.describe('Si para a mig bloc (papà 28/11), en tornar-hi el mateix dia cont
     });
 });
 
-// 30/11 (papà): examen d'anglès fet, el de català el dc 2/12. Avui comença de nou (res del diumenge), català primer i el doble,
-// i de l'anglès només la base i poca.
-test.describe('30/11 i 1/12: empenta al català, poc anglès i sense el que va quedar del diumenge', () => {
+// 30/11 (papà): l'examen d'anglès és el dt. 1/12 a les 8 i el de català el dc 2/12. Dl. 30: comença de nou (res del diumenge),
+// només anglès (sencer i primer) i el català al final; les mates descansen.
+// Dt. 1/12 (examen d'anglès fet): català primer i el doble, i de l'anglès només la base i poca.
+test.describe('30/11 i 1/12: anglès sencer el dl., empenta al català el dt., i sense el que va quedar del diumenge', () => {
     const AMB = { ...TOTS, catdif: true, frases: true };
     const diumenge = { plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 1, fecha: '2026-11-29', bloques: [{ tipo: 'sa2' }, { tipo: 'angles' }, { tipo: 'catdif' }, { tipo: 'frases' }] } } };
-    test('el 30/11: català el primer, 12 de català, 6 d\'anglès (be, have got, there is/are), 3 frases; res «d\'ahir»', async ({ page }) => {
+    test('el 30/11: anglès el primer i sencer, el català al final (6), sense mates; res «d\'ahir»', async ({ page }) => {
         await preparar(page, '2026-11-30', AMB, diumenge);
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const p = await pasos(page);
+        expect(p[0]).toContain('English');
+        expect(p[p.length - 1]).toContain('Català: diftongs');
+        expect(p.join(' | ')).not.toContain('ahir');
+        expect(p.join(' | ')).not.toContain('Múltiples i divisors');
+        expect(p.join(' | ')).toContain('Paraules');
+        const n = await page.evaluate(() => ({ cat: window.__itemsCatdif(), en: window.__itemsAngles(), fr: window.__itemsFrases() }));
+        expect(n.cat.length).toBe(6);
+        expect(n.en.length).toBeGreaterThan(15);
+    });
+    test('l\'1/12: català el primer, 12 de català, 6 d\'anglès (be, have got, there is/are), 3 frases; res «d\'ahir»', async ({ page }) => {
+        await preparar(page, '2026-12-01', AMB, diumenge);
         await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
         const p = await pasos(page);
         expect(p[0]).toContain('Català: diftongs');

@@ -3119,9 +3119,10 @@
             // 23/11 tarda: l'examen del 27/11 demana un email informal → des del 24/11, 3 del bloc 11 (formal o informal),
             // un menys del 7 i del 9.
             const ANGLES_FORMAL_DES_DE = '2026-11-24';
-            // 30/11 (papà): examen d'anglès fet; ara empenta al català (examen dc 2/12). De l'anglès, només la base i poca:
+            // 30/11 (papà): l'examen d'anglès no es va fer dilluns, és el dt. 1/12 a les 8 → el 30/11, anglès sencer i primer.
+            // Des de l'1/12 (examen fet), empenta al català (examen dc 2/12). De l'anglès, només la base i poca:
             // be 2, have got 2, there is / are 2 (i 3 frases, no 6).
-            const POC_ANGLES_DES_DE = '2026-11-30';
+            const POC_ANGLES_DES_DE = '2026-12-01';
             const anglesPerDia = () => ANGLES_PER_DIA[hoy()] || (hoy() >= POC_ANGLES_DES_DE ? [2, 2, 0, 0, 0, 0, 2] : hoy() >= ANGLES_FORMAL_DES_DE ? [3, 3, 0, 0, 1, 0, 3, 2, 4, 3, 3] : hoy() >= ANGLES_PARAULA_DES_DE ? [3, 3, 0, 0, 1, 0, 4, 2, 5, 3] : hoy() >= ANGLES_BASE_DES_DE ? [5, 5, 0, 0, 2, 0, 6, 3] : hoy() >= ANGLES_THERE_DES_DE ? [3, 4, 3, 0, 1, 0, 6] : hoy() >= ANGLES_UNIT1_DES_DE ? [3, 3, 4, 0, 2, 0] : hoy() >= ANGLES_SENZILL_DES_DE ? [0, 0, 3, 0, 10, 0] : [3, 3, 4, 2, 0, 0]);
             const veuAngles = frase => `[en] ${frase}`;
             const fitxaAngles = ([bloc, preg, bona, altres, explica, frase]) => ({ bloc, preg, bona, altres, explica, veu: veuAngles(frase) });
@@ -3451,8 +3452,9 @@
                 [3, 'Cert o fals? La paraula «raïm» porta dièresi.', 'Cert', ['Fals'], cdExplica('ra-ïm', false)],
                 ...CD_PARAULES.filter(x => x[3]).map(([w, sil, dif, mal]) => [4, `Com se separa «${w}»?`, sil, [mal], cdExplica(sil, dif)])
             ];
-            // 30/11 i 1/12 (papà: «más push en catalán»): el doble (12) i el primer bloc de la missió, quan encara està fresca
-            const CATDIF_EMPENTA_DES_DE = '2026-11-30';
+            // 1/12 (papà: «más push en catalán»): el doble (12) i el primer bloc de la missió, quan encara està fresca.
+            // El 30/11 no: aquell dia mana l'anglès (examen l'endemà).
+            const CATDIF_EMPENTA_DES_DE = '2026-12-01';
             const catdifPerDia = () => hoy() >= CATDIF_EMPENTA_DES_DE ? [4, 4, 2, 2] : [2, 2, 1, 1];
             const itemsCatdif = () => itemsTria('catdif', [1, 2, 3, 4].flatMap(b =>
                 shuffle(CATDIF_PREGUNTES.filter(p => p[0] === b)).slice(0, catdifPerDia()[b - 1])).map(fitxaTria), catdifPerDia().reduce((a, b) => a + b, 0));
@@ -3465,7 +3467,7 @@
             const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif'];
             // 28/11 (papà: «sí»): fins a l'examen d'anglès (dl. 30/11, 8:00) la pregunta d'anglès també sona; després, com abans
             // (la llegeix ella fluixet i, en contestar, sent la frase sencera).
-            const ANGLES_LLEGIR = ['2026-11-28', '2026-11-29'];
+            const ANGLES_LLEGIR = ['2026-11-28', '2026-11-30']; // l'examen va passar al dt. 1/12
             const llegeixPregunta = tipo => (LLEGIR_PREG_TIPUS.includes(tipo) && hoy() >= LLEGIR_PREG_DES_DE) ||
                 (tipo === 'angles' && hoy() >= ANGLES_LLEGIR[0] && hoy() <= ANGLES_LLEGIR[1]);
             // La part en anglès, amb veu anglesa: sense la pista en català del davant, el forat com una pausa i «= ?» fora.
@@ -3847,7 +3849,7 @@
             // el domingo 15/11, de memoria las que aún no domina
             const DICTAT2_DES_DE = '2026-11-14', DICTAT2_FINS = '2026-11-15';
             // Tandas: palabras de un examen concreto que solo salen esos días (y esos días, solo ellas, hasta 12 nuevas)
-            const TANDES = { dictat2: [DICTAT2_DES_DE, DICTAT2_FINS], angles: ['2026-11-16', '2026-11-29'] }; // fins a l'examen de la Unit 1 (dilluns 30/11 a les 8; el divendres 27 no es va fer): cada dia, les d'anglès
+            const TANDES = { dictat2: [DICTAT2_DES_DE, DICTAT2_FINS], angles: ['2026-11-16', '2026-11-30'] }; // fins a l'examen de la Unit 1 (dt. 1/12 a les 8; ni el dv. 27 ni el dl. 30 es va fer): cada dia, les d'anglès
             const enTanda = (t, d) => d >= TANDES[t][0] && d <= TANDES[t][1];
             const tandaAvui = d => Object.keys(TANDES).some(t => enTanda(t, d));
             // desDe: la palabra entra ese día. repetirEl: ese día vuelve aunque el Dojo la dé por dominada (la falló en papel)
@@ -4488,7 +4490,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-11-30a';
+            const VERSIO_APP = '2026-11-30b';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -5010,9 +5012,17 @@
             };
             // 14/11 (papà): diumenge 15/11 a Port Aventura, sense temps ni energia: només el que té examen el dilluns
             // (accents de català i dictat de castellà). El que quedi a mitges del dissabte tampoc hi passa.
-            const NOMES_EXAMEN_DEMA = { '2026-11-15': ['tonica', 'paraules'] };
-            const nomesExamenDema = (m, t) => dojoNou(m) && NOMES_EXAMEN_DEMA[hoy()]
-                ? { ...t, bloques: t.bloques.filter(b => NOMES_EXAMEN_DEMA[hoy()].includes(b.tipo)) } : t;
+            // 30/11 (papà): l'examen d'anglès és demà (dt. 1/12, 8:00) → només anglès, i el català (dc. 2/12) al final.
+            // Les mates (SA2, 18/12) descansen un dia. En aquest ordre.
+            const NOMES_EXAMEN_DEMA = { '2026-11-15': ['tonica', 'paraules'], '2026-11-30': ['angles', 'paraules', 'frases', 'catdif'] };
+            const ORDRE_EXAMEN_DEMA = ['2026-11-30'];
+            const nomesExamenDema = (m, t) => {
+                const llista = NOMES_EXAMEN_DEMA[hoy()];
+                if (!dojoNou(m) || !llista) return t;
+                const bloques = t.bloques.filter(b => llista.includes(b.tipo));
+                if (ORDRE_EXAMEN_DEMA.includes(hoy())) bloques.sort((a, b) => llista.indexOf(a.tipo) - llista.indexOf(b.tipo));
+                return { ...t, bloques };
+            };
 
             // 12/11 (papà): si un dia la missió es queda a mitges, l'endemà primer acaba el que va quedar i després fa la del dia;
             // si tampoc l'acaba, es va acumulant. Per això, des del 13/11, la llista de blocs es guarda en començar la missió.
