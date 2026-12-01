@@ -1052,9 +1052,28 @@ test.describe('30/11 i 1/12: anglès sencer el dl., empenta al català el dt., i
         expect(p[0]).toContain('Català: diftongs');
         expect(p.join(' | ')).not.toContain('ahir');
         const n = await page.evaluate(() => ({ cat: window.__itemsCatdif(), en: window.__itemsAngles(), fr: window.__itemsFrases() }));
-        expect(n.cat.map(x => x.bloc).sort()).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4]);
+        expect(n.cat.map(x => x.bloc).sort()).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4]);
         expect(n.en.length).toBe(6);
         expect(n.fr.length).toBeLessThanOrEqual(3);
+    });
+    // 1/12 (papà): el mètode, en tres passos (dir-la a cops, juntes o separades, separat → hiat); les mates, curtes (6)
+    test('l\'1/12 la pregunta és el mètode i les mates es queden en 6; les que van fallar abans tornen amb el mètode', async ({ page }) => {
+        const catdif = { falla: [{ bloc: 1, preg: '«reina»: diftong o hiat?', bona: 'Diftong', altres: ['Hiat'], explica: 'x' }] };
+        await preparar(page, '2026-12-01', AMB, { ...diumenge, catdif });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const n = await page.evaluate(() => ({ cat: window.__itemsCatdif(), sa2: window.__itemsSa2() }));
+        const u = n.cat.filter(x => x.bloc === 1);
+        u.forEach(x => {
+            expect(x.preg).toMatch(/^«.+»: digues-la a cops\. Les vocals, juntes o separades\?$/);
+            expect([x.bona, ...x.altres].sort()).toEqual(['Juntes: diftong', 'Separades: hiat']);
+        });
+        const reina = n.cat.filter(x => x.preg.startsWith('«reina»'));
+        if (reina.length) expect(reina.map(x => x.bona)).toEqual(['Juntes: diftong']);
+        expect(new Set(n.cat.map(x => x.preg)).size).toBe(n.cat.length);
+        expect(n.sa2.length).toBe(6);
+        const totes = (await page.evaluate(() => window.__preguntesTria())).catdif;
+        expect(totes.find(p => p[1].startsWith('«poeta»'))[2]).toBe('Separades: hiat');
+        expect(totes.find(p => p[1].startsWith('«poeta»'))[4]).toContain('Separat, hiat');
     });
     test('el 2/12 el català ja no hi és, ni tan sols si va quedar a mitges l\'1/12', async ({ page }) => {
         const dimarts = { ...diumenge.plan, enCurso: { ...diumenge.plan.enCurso, fecha: '2026-12-01', bloque: 0, bloques: [{ tipo: 'catdif' }, { tipo: 'sa2' }] } };

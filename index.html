@@ -1695,7 +1695,7 @@
                 socials: { nombre: 'Socials per a l\'examen', icono: '🌋', instr: "Socials, per a l'examen de dimarts: el relleu. Llegeixes la pregunta i tries la bona entre tres. Si et va bé, digues la resposta en veu alta abans de tocar-la. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'On es nota més un terratrèmol? ➜ A l\'epicentre', paso: () => 'Socials per a l\'examen' },
                 sa2:     { nombre: 'Múltiples i divisors', icono: '🔢', instr: "Mates del tema nou: múltiples i divisors. Cada pregunta es contesta amb una multiplicació de les taules. Llegeixes la pregunta i tries la bona. Si et va bé, digues la multiplicació en veu alta abans de tocar. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Quin és divisor de 56? ➜ 7, perquè 7 × 8 = 56', paso: () => 'Múltiples i divisors' },
                 musica:  { nombre: 'Música per a l\'examen', icono: '🎬', instr: "Música i cinema, per a l'examen del divendres 27: els inicis del cinema, les primeres pel·lícules, el vocabulari, les funcions de la música, el Foley, Menken i Newman. Ara la pregunta te la llegeixo jo: escolta-la sencera. Si vols, torna-la a escoltar amb el botó. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Qui va fer la primera sessió de cinema? ➜ Els germans Lumière', paso: () => 'Música per a l\'examen' },
-                catdif:  { nombre: 'Català: diftongs, hiat i dièresi', icono: '🗣️', instr: "Català, per a l'examen del Raül: diftongs, hiats i dièresi. La pregunta te la llegeixo jo: escolta-la sencera i, si vols, torna-la a escoltar amb el botó. Diges la paraula fluixet, separant les síl·labes, i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'rei-na ➜ diftong · po-e-ta ➜ hiat · ve-ï-na ➜ dièresi', paso: () => 'Català: diftongs, hiat i dièresi' },
+                catdif:  { nombre: 'Català: diftongs, hiat i dièresi', icono: '🗣️', instr: "Català, per a l'examen del Raül. Fes-ho sempre igual, en tres passos. U: digues la paraula fluixet, a cops. Dos: les vocals, han anat juntes o separades? Tres: juntes, diftong; separat, hiat, que rimen. La pregunta te la llegeixo jo. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '1 rei-na · 2 juntes · 3 diftong  |  1 po-e-ta · 2 separat · 3 hiat', paso: () => 'Català: diftongs, hiat i dièresi' },
                 castu2:  { nombre: 'Castellà: la unitat 2', icono: '💬', instr: "Castellà, per si hi ha control de la unitat 2: la conversa, l'estil directe i l'indirecte. Llegeixes la pregunta i tries la bona. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '«—¿Tienes mi libro? —preguntó Leo.» ➜ Leo preguntó si tenía su libro.', paso: () => 'Castellà: la unitat 2' },
                 angles:  { nombre: 'English', icono: '🇬🇧', instr: "Ara, anglès: el que necessites per escriure sobre tu. Llegeix la frase sencera fluixet, que t'escoltis: si sona rara, no és la bona. I tria. Quan contestes, la sentiràs sencera en anglès: escolta-la bé. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'I ___ 12 years old. ➜ am', paso: () => 'English' },
                 frases:  { nombre: 'Frases en anglès', icono: '✍️', instr: "Frases curtes en anglès, de les que ja has estudiat. Si veus 🎧, l'escoltes i l'escrius en anglès. Si veus la frase en català, l'escrius en anglès. Si una paraula no surt, et surt marcada i la tornes a escriure.", voz: "Frases curtes en anglès, de les que ja has estudiat. Si veus els auriculars, l'escoltes i l'escrius en anglès. Si veus la frase en català, l'escrius en anglès. Si una paraula no surt, et surt marcada i la tornes a escriure.", ejemplo: '🎧 «I like music.» ➜ i like music', paso: () => 'Frases en anglès' },
@@ -2809,6 +2809,10 @@
             const SA2_FETS = [[7, 8], [6, 8], [7, 9], [3, 8], [4, 7], [3, 6], [3, 7], [6, 9], [9, 9], [4, 6], [4, 8], [6, 7], [8, 9], [5, 7],
                 [6, 6], [8, 8], [4, 9], [3, 9], [7, 7], [5, 8], [5, 9], [2, 7], [2, 9], [3, 4]];
             const SA2_PER_DIA = 10;
+            // Papà (1/12): el que té examen a prop, més llarg i sencer; el treball de fons, curt però sense deixar-lo («un petit check»).
+            // Els dies abans d'un altre examen, les mates (examen el 18/12) es queden en 6.
+            const SA2_CURT = ['2026-12-01'];
+            const sa2PerDia = () => SA2_CURT.includes(hoy()) ? 6 : SA2_PER_DIA;
             // Del dossier (pàg. 4, ex. 6 i 7): va dir que «1 és divisor de qualsevol nombre» era fals
             const SA2_REGLES = [
                 ["L'1 és divisor de qualsevol nombre.", 'Cert', 'Qualsevol nombre es pot dividir per 1 i la divisió és exacta: 16 : 1 = 16.'],
@@ -2934,7 +2938,7 @@
             // i després es barregen (les fallades, com sempre, al principi)
             const itemsSa2 = () => {
                 const noves = sa2Fitxes().sort((x, y) => (y.bloc === 5) - (x.bloc === 5));
-                const r = itemsTria('sa2', noves, SA2_PER_DIA, f => !sa2Construeix() || f.num || f.bloc >= 3);
+                const r = itemsTria('sa2', noves, sa2PerDia(), f => !sa2Construeix() || f.num || f.bloc >= 3);
                 if (leerTria('sa2').fet === hoy()) return r;
                 return [...r.filter(f => !noves.includes(f)), ...shuffle(r.filter(f => noves.includes(f)))];
             };
@@ -3433,8 +3437,17 @@
             // Quina porta dièresi (els tres, paraules de debò ben escrites; la bona va a un lloc diferent cada vegada)
             const CD_AMB = ['veïna', 'raïm', 'Suïssa', 'Lluïsa', 'cafeïna', 'heroïna', 'proteïna', 'agraïment', 'conduïa', 'freqüència', 'lingüística', 'aigües', 'ruïna'];
             const CD_SENSE = ['casa', 'pilota', 'taula', 'reina', 'egoista', 'país', 'cuina', 'poeta', 'teatre', 'aigua'];
+            // 1/12 (papà): amb ell, oral, l'encerta el 80-90 % si segueix el mètode; sola contesta «diftong» o «hiat» en un segon,
+            // sense dir-la, i en falla moltes (el 30/11 al Dojo, a 3-4 s per resposta). El mètode: 1) dir-la en veu alta, a cops;
+            // 2) juntes o separades?; 3) separat → hiat (rimen), juntes → diftong. Des de l'1/12 la pregunta és el mètode.
+            const CATDIF_METODE_DES_DE = '2026-12-01';
+            const CD_JUNTES = 'Juntes: diftong', CD_SEPARADES = 'Separades: hiat';
+            const cdMetode = (sil, dif) => `${sil}. Les vocals van ${dif ? 'juntes: és un diftong' : 'separades: és un hiat. Separat, hiat'}.`;
+            const cdPregunta = ([w, sil, dif]) => new Date().toLocaleDateString('sv-SE') >= CATDIF_METODE_DES_DE // (hoy() encara no existeix aquí)
+                ? [1, `«${w}»: digues-la a cops. Les vocals, juntes o separades?`, dif ? CD_JUNTES : CD_SEPARADES, [dif ? CD_SEPARADES : CD_JUNTES], cdMetode(sil, dif)]
+                : [1, `«${w}»: diftong o hiat?`, dif ? 'Diftong' : 'Hiat', [dif ? 'Hiat' : 'Diftong'], cdExplica(sil, dif)];
             const CATDIF_PREGUNTES = [
-                ...CD_PARAULES.map(([w, sil, dif]) => [1, `«${w}»: diftong o hiat?`, dif ? 'Diftong' : 'Hiat', [dif ? 'Hiat' : 'Diftong'], cdExplica(sil, dif)]),
+                ...CD_PARAULES.map(cdPregunta),
                 ...CD_AMB.map((w, i) => {
                     const d = [CD_SENSE[i % CD_SENSE.length], CD_SENSE[(i + 3) % CD_SENSE.length]], tres = [...d];
                     tres.splice(i % 3, 0, w);
@@ -3455,9 +3468,17 @@
             // 1/12 (papà: «más push en catalán»): el doble (12) i el primer bloc de la missió, quan encara està fresca.
             // El 30/11 no: aquell dia mana l'anglès (examen l'endemà).
             const CATDIF_EMPENTA_DES_DE = '2026-12-01';
-            const catdifPerDia = () => hoy() >= CATDIF_EMPENTA_DES_DE ? [4, 4, 2, 2] : [2, 2, 1, 1];
+            // 1/12 (papà: «el que té examen, més complet»): 16, amb més del mètode (6) i de separar (4), que és el pas 1.
+            const catdifPerDia = () => hoy() >= CATDIF_EMPENTA_DES_DE ? [6, 4, 2, 4] : [2, 2, 1, 1];
+            // Les que van fallar abans de l'1/12 tornen amb la pregunta nova (el mètode).
+            const catdifAlDia = f => {
+                const m = f.bloc === 1 && f.preg.match(/^«(.+)»: diftong o hiat\?$/);
+                const p = m && CD_PARAULES.find(x => x[0] === m[1]);
+                return p ? fitxaTria(cdPregunta(p)) : f;
+            };
             const itemsCatdif = () => itemsTria('catdif', [1, 2, 3, 4].flatMap(b =>
-                shuffle(CATDIF_PREGUNTES.filter(p => p[0] === b)).slice(0, catdifPerDia()[b - 1])).map(fitxaTria), catdifPerDia().reduce((a, b) => a + b, 0));
+                shuffle(CATDIF_PREGUNTES.filter(p => p[0] === b)).slice(0, catdifPerDia()[b - 1])).map(fitxaTria), catdifPerDia().reduce((a, b) => a + b, 0)).map(catdifAlDia)
+                .filter((f, i, totes) => totes.findIndex(g => g.preg === f.preg) === i);
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
             const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
             const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif'];
@@ -4490,7 +4511,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-11-30b';
+            const VERSIO_APP = '2026-12-01a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4739,6 +4760,7 @@
                 SA2_REGLES.forEach(([frase]) => t.add(frase));
                 [...SA2_PRIMERS, ...SA2_TRAMPA].forEach(x => t.add(sa2Primer(x).preg));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
+                CD_PARAULES.forEach(([w]) => { t.add(`«${w}»: diftong o hiat?`); t.add(`«${w}»: digues-la a cops. Les vocals, juntes o separades?`); });
                 for (const aS of [conSa2, m => m]) for (const aT of [conTonica, m => m]) for (const aB of [conBio, m => m])
                     for (const aA of [conAngles, m => m]) for (const aL of [m => m, conLab]) for (const aP of [m => m, conParaules])
                         for (const M of [ENTRENAMENT, CONTROL]) {
