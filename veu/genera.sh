@@ -47,6 +47,9 @@ def clave(t):
 
 def para_decir(t):
     # Solo cambia cómo se pronuncia; la clave sale del texto tal cual
+    # Números del dossier SA2 (3/12): el punt dels milers («3.000», «8.342») i el «·» de les descomposicions («2·3·5»)
+    t = re.sub(r'(\d)\.(\d{3})(?!\d)', r'\1\2', t)
+    t = re.sub(r'(?<=\d)\s*·\s*(?=\d)', ' per ', t)
     t = t.replace('×', ' per ').replace('−', ' menys ').replace('=', ' és ').replace('+', ' més ')
     t = t.replace('«', '').replace('»', '')
     # «el meu / la meva»: la Matxa no coneix la barra (28/11)

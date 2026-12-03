@@ -1082,3 +1082,45 @@ test.describe('30/11 i 1/12: anglès sencer el dl., empenta al català el dt., i
         expect((await pasos(page)).join(' | ')).not.toContain('Català: diftongs');
     });
 });
+
+// 3/12 (papà, 1/12): l'examen de mates del 18/12 és de tot el dossier SA2 i des del 4/12 és el principal: 16 al dia,
+// amb els criteris de divisibilitat (pàg. 7-8) i la descomposició en factors primers (pàg. 15-17), amb els números del dossier.
+test.describe('Des del 4/12: mates SA2 llargues, amb divisibilitat i factors primers del dossier', () => {
+    const comprova = sa2 => {
+        sa2.filter(x => x.bloc === 6).forEach(x => {
+            const [, s, d] = x.preg.match(/^El ([\d.]+) és divisible per (\d+)\?$/);
+            expect(x.bona).toBe(Number(s.replace(/\./g, '')) % Number(d) === 0 ? 'Sí' : 'No');
+        });
+        sa2.filter(x => x.preg.startsWith('Quin nombre és')).forEach(x => {
+            const f = x.preg.match(/és ([\d·]+)\?$/)[1].split('·').map(Number);
+            expect(x.bona).toBe(String(f.reduce((a, b) => a * b, 1)));
+        });
+    };
+    test('el 3/12 encara 10 i sense els blocs nous', async ({ page }) => {
+        await preparar(page, '2026-12-03', { sa2: true });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.length).toBe(10);
+        expect(sa2.filter(x => x.bloc >= 6)).toEqual([]);
+    });
+    test('el 4/12: 16, amb un de cada criteri (2, 3, 5, 10) i dos de factors; les respostes, ben calculades', async ({ page }) => {
+        await preparar(page, '2026-12-04', { sa2: true });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.length).toBe(16);
+        const div = sa2.filter(x => x.bloc === 6);
+        expect(div.map(x => Number(x.preg.match(/per (\d+)\?$/)[1])).sort((a, b) => a - b)).toEqual([2, 3, 5, 10]);
+        expect(sa2.filter(x => x.bloc === 7).length).toBe(2);
+        expect(new Set(sa2.map(x => x.preg)).size).toBe(16);
+        comprova(sa2);
+    });
+    test('amb 8 fallades d\'altres dies, els blocs nous no es retallen', async ({ page }) => {
+        const falla = Array.from({ length: 8 }, (_, i) => ({ bloc: 4, preg: `Frase de prova ${i}.`, bona: 'Cert', altres: ['Fals'], explica: 'x' }));
+        await preparar(page, '2026-12-04', { sa2: true }, { sa2: { falla } });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.length).toBe(16);
+        expect(sa2.filter(x => x.bloc === 6).length).toBe(4);
+        expect(sa2.filter(x => x.bloc === 7).length).toBe(2);
+    });
+});

@@ -2812,7 +2812,11 @@
             // Papà (1/12): el que té examen a prop, més llarg i sencer; el treball de fons, curt però sense deixar-lo («un petit check»).
             // Els dies abans d'un altre examen, les mates (examen el 18/12) es queden en 6.
             const SA2_CURT = ['2026-12-01'];
-            const sa2PerDia = () => SA2_CURT.includes(hoy()) ? 6 : SA2_PER_DIA;
+            // 3/12: des del 4/12 les mates són el principal (examen de tot el dossier el 18/12): 16 al dia, amb dos blocs nous
+            // del dossier, amb els seus números tal qual (veure SA2_DIVISIBLES i SA2_FACTORS)
+            const SA2_LLARG_DES_DE = '2026-12-04', SA2_PER_DIA_LLARG = 16;
+            const sa2Llarg = () => hoy() >= SA2_LLARG_DES_DE;
+            const sa2PerDia = () => SA2_CURT.includes(hoy()) ? 6 : sa2Llarg() ? SA2_PER_DIA_LLARG : SA2_PER_DIA;
             // Del dossier (pàg. 4, ex. 6 i 7): va dir que «1 és divisor de qualsevol nombre» era fals
             const SA2_REGLES = [
                 ["L'1 és divisor de qualsevol nombre.", 'Cert', 'Qualsevol nombre es pot dividir per 1 i la divisió és exacta: 16 : 1 = 16.'],
@@ -2848,6 +2852,48 @@
                     : a ? `${n} = ${a} × ${b}: té més divisors que l'1 i ell mateix (el ${a}${b !== a ? ` i el ${b}` : ''}). És compost.`
                     : `${n} només és 1 × ${n}: només té dos divisors, l'1 i el ${n}. És primer.`;
                 return { bloc: 5, preg: `${[1, 11].includes(n) ? "L'" : 'El '}${n} és primer, compost o cap dels dos?`, bona, altres: opcions.filter(o => o !== bona), explica: `${explica} ${SA2_PRIMER_REGLA}` };
+            }
+            // Dossier 2.2, pàg. 7-8 (ex. 8, 10, 12, 13 i 15): criteris de divisibilitat, amb els números del dossier tal com hi són escrits.
+            // Les explicacions, amb les seves paraules de la pàg. 7 («acaba en parell o en zero», «acaba en 0 o en 5», «acaba en zero»).
+            const SA2_DIVISIBLES = {
+                2: ['244', '1001', '511', '514', '318', '9156', '824', '625', '3260', '830', '378', '180', '405', '1170', '666', '3960'],
+                3: ['113', '132', '111', '54', '405', '63', '603', '6032', '159', '627', '4251'],
+                5: ['640', '842', '3.000', '625', '93', '5.555', '824', '3260', '830', '378', '180', '405', '1170', '666', '3960'],
+                10: ['824', '625', '3260', '830', '378', '180', '405', '1170', '666', '3960']
+            };
+            function sa2Divisible(d, s) {
+                const xs = s.replace(/\./g, ''), u = xs.slice(-1), n = Number(xs);
+                const si = n % d === 0, bona = si ? 'Sí' : 'No';
+                let explica;
+                if (d === 3) {
+                    const suma = [...xs].reduce((a, c) => a + Number(c), 0);
+                    explica = `Sumem les xifres: ${[...xs].join(' + ')} = ${suma}. ` + (si ? `El ${suma} és de la taula del 3 (3 × ${suma / 3} = ${suma}): sí que és divisible per 3.`
+                        : `El ${suma} no és de la taula del 3: no és divisible per 3.`);
+                } else {
+                    const regla = { 2: 'acaba en parell o en zero (0, 2, 4, 6, 8)', 5: 'acaba en 0 o en 5', 10: 'acaba en zero' }[d];
+                    explica = `Divisible per ${d} si ${regla}. El ${s} acaba en ${u}: ${si ? 'sí' : 'no'} que és divisible per ${d}.`;
+                }
+                return { bloc: 6, preg: `El ${s} és divisible per ${d}?`, bona, altres: [si ? 'No' : 'Sí'], explica };
+            }
+            // Dossier 2.4, pàg. 15-17: descomposició en factors primers. Ex. 24 (28, 45, 140, 37 i 80, fets amb el papa el 28/11), ex. 27 (5·8)
+            // i ex. 25 (a quin nombre correspon). En el 25, les opcions dolentes són els errors de sempre: sumar o ajuntar les xifres.
+            const SA2_FACTORS = [
+                ['28 en factors primers: quina és la bona?', '2²·7', ['4·7', '2·14'], '28 = 2·2·7 = 2²·7. El 4 i el 14 no són primers: 4 = 2·2, 14 = 2·7.'],
+                ['45 en factors primers: quina és la bona?', '3²·5', ['9·5', '3·15'], '45 = 3·3·5 = 3²·5. El 9 i el 15 no són primers: 9 = 3·3, 15 = 3·5.'],
+                ['140 en factors primers: quina és la bona?', '2²·5·7', ['4·5·7', '2·70'], '140 = 2·2·5·7 = 2²·5·7. El 4 i el 70 no són primers.'],
+                ['80 en factors primers: quina és la bona?', '2⁴·5', ['8·10', '2³·10'], '80 = 2·2·2·2·5 = 2⁴·5. El 8 i el 10 no són primers: 8 = 2·2·2, 10 = 2·5.'],
+                ['37 en factors primers: quina és la bona?', '37 (és primer)', ['3·7'], 'El 37 només és 1 × 37: és primer i no es pot descompondre. 3·7 = 21, no 37.'],
+                ['5·8 pot ser la descomposició en factors primers d\'un nombre?', 'No', ['Sí'], 'No: el 8 no és primer (8 = 2·2·2). 5·8 = 40 = 2³·5.']
+            ];
+            const SA2_FACT_NOMBRE = ['2·3·5', '3·5·7', '2·3', '3·5', '2·3·11', '5·11'].map(f => {
+                const xs = f.split('·').map(Number), prod = xs.reduce((a, b) => a * b, 1), suma = xs.reduce((a, b) => a + b, 0);
+                return [`Quin nombre és ${f}?`, String(prod), [String(suma), xs.join('')], `${xs.join(' × ')} = ${prod}. Es multiplica, no se suma ni s'ajunta.`];
+            });
+            const sa2Fitxa = ([preg, bona, altres, explica]) => ({ bloc: 7, preg, bona, altres, explica });
+            function sa2FitxesLlargues() {
+                // Una de cada criteri (2, 3, 5 i 10) i dues de descomposició (una de descompondre i una de «quin nombre és»)
+                const div = [2, 3, 5, 10].map(d => sa2Divisible(d, shuffle(SA2_DIVISIBLES[d])[0]));
+                return [...div, sa2Fitxa(shuffle(SA2_FACTORS)[0]), sa2Fitxa(shuffle(SA2_FACT_NOMBRE)[0])];
             }
             const sa2Construeix = () => hoy() >= SA2_CONSTRUEIX_DES_DE;
             // L'explicació nova es diu en veu alta el primer dia (clau de veu pròpia), i després un cop per setmana com les altres
@@ -2895,6 +2941,7 @@
                     const trampa = hoy() >= SA2_TRAMPA_DES_DE && Math.random() < 0.5;
                     out.push(sa2Primer(shuffle(primers)[0]), sa2Primer(shuffle(trampa ? SA2_TRAMPA : altres)[0]));
                 }
+                if (sa2Llarg()) out.push(...sa2FitxesLlargues());
                 return shuffle(out);
             }
             function sa2Fitxes() {
@@ -2937,7 +2984,9 @@
             // Des del 24/11, els 2 primers no es poden quedar fora quan hi ha fallades d'altres dies: van primer a la llista de noves
             // i després es barregen (les fallades, com sempre, al principi)
             const itemsSa2 = () => {
-                const noves = sa2Fitxes().sort((x, y) => (y.bloc === 5) - (x.bloc === 5));
+                // Des del 4/12, també els blocs nous del dossier (6 i 7) van davant: si hi ha fallades d'altres dies, el que es retalla
+                // són els múltiples i divisors de la taula, que ja surten cada dia
+                const noves = sa2Fitxes().sort((x, y) => (y.bloc >= 5) - (x.bloc >= 5));
                 const r = itemsTria('sa2', noves, sa2PerDia(), f => !sa2Construeix() || f.num || f.bloc >= 3);
                 if (leerTria('sa2').fet === hoy()) return r;
                 return [...r.filter(f => !noves.includes(f)), ...shuffle(r.filter(f => noves.includes(f)))];
@@ -4511,7 +4560,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-01a';
+            const VERSIO_APP = '2026-12-03a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4759,6 +4808,8 @@
                 SA2_FETS.forEach(([a, b]) => t.add(`${a} × ${b} = ${a * b}. Què és cert?`));
                 SA2_REGLES.forEach(([frase]) => t.add(frase));
                 [...SA2_PRIMERS, ...SA2_TRAMPA].forEach(x => t.add(sa2Primer(x).preg));
+                Object.entries(SA2_DIVISIBLES).forEach(([d, ns]) => ns.forEach(s => t.add(sa2Divisible(Number(d), s).preg)));
+                [...SA2_FACTORS, ...SA2_FACT_NOMBRE].forEach(([preg]) => t.add(preg));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
                 CD_PARAULES.forEach(([w]) => { t.add(`«${w}»: diftong o hiat?`); t.add(`«${w}»: digues-la a cops. Les vocals, juntes o separades?`); });
                 for (const aS of [conSa2, m => m]) for (const aT of [conTonica, m => m]) for (const aB of [conBio, m => m])
