@@ -4610,7 +4610,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-05a';
+            const VERSIO_APP = '2026-12-05b';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4872,13 +4872,15 @@
                         }
                 // Des del 18/11, les frases d'anglès (després de l'anglès i de les paraules)
                 FRASES_EN.forEach(f => { t.add(veuFraseEn(f)); t.add(f.ca); });
+                // Des del 5/12, les frases van just després de l'anglès (un sol punt, «English»)
                 for (const aS of [conSa2, m => m]) for (const aL of [m => m, conLab]) for (const aP of [m => m, conParaules])
-                    for (const M of [ENTRENAMENT, CONTROL]) t.add(fraseMision(aL(conFrases(aP(conAngles(aS({ ...M, bloques: [] })))))));
+                    for (const aD of [m => m, conCatdif]) for (const M of [ENTRENAMENT, CONTROL])
+                        t.add(fraseMision(aL(aP(aD(conFrases(conAngles(aS({ ...M, bloques: [] }))))))));
                 // Des del 18/11, el castellà de la U2 (després dels múltiples) i la música (després de l'anglès)
                 for (const aS of [conSa2, m => m]) for (const aC of [conCastu2, m => m]) for (const aA of [conAngles, m => m])
                     for (const aM of [conMusica, m => m]) for (const aP of [m => m, conParaules]) for (const aF of [m => m, conFrases])
                         for (const M of [ENTRENAMENT, CONTROL]) {
-                            const x = aF(aP(aM(aA(aC(aS({ ...M, bloques: [] }))))));
+                            const x = aP(aM(aF(aA(aC(aS({ ...M, bloques: [] }))))));
                             if (x.bloques.length) t.add(fraseMision(x));
                         }
                 t.add(CATALA_VEU_FULL);
@@ -5125,14 +5127,16 @@
                 if (bioPendent(m)) t = conBio(t);
                 if (accentPendent(m)) t = conAccent(t);
                 if (anglesPendent(m)) t = conAngles(t);
+                // 5/12 (papà; ella s'hi queixava el 2/12): l'anglès li sortia en dos punts separats (English … paraules … frases)
+                // i se li feia llarg. Ara les frases van just després de l'anglès i a la llista surten com un sol punt.
+                if (frasesPendent(m)) t = conFrases(t);
                 if (catdifPendent(m)) t = conCatdif(t);
                 if (musicaPendent(m)) t = conMusica(t);
                 // Des del 13/11, el laboratori i les paraules només els dies amb poca feina (menys de 3 blocs d'examen)
                 const pocaFeina = !dojoNou(m) || t.bloques.filter(b => BLOCS_EXAMEN.includes(b.tipo)).length < 3;
                 // 14-15/11, les paraules del dictat de castellà (examen el 16/11) hi van sempre; el 16/11, les de l'anglès (redacció el 17/11)
                 if ((pocaFeina || tandaAvui(hoy())) && paraulesPendents(m)) t = conParaules(t);
-                // 17/11 (papà): l'anglès, cada dia; les frases, després de les paraules (fan servir les mateixes)
-                if (frasesPendent(m)) t = conFrases(t);
+                // 17/11 (papà): l'anglès, cada dia. (Les frases anaven després de les paraules; des del 5/12, amb l'anglès: a dalt.)
                 return nomesExamenDema(m, pocaFeina && labPendent(m) ? conLab(t) : t);
             };
             // 14/11 (papà): diumenge 15/11 a Port Aventura, sense temps ni energia: només el que té examen el dilluns
@@ -5267,8 +5271,22 @@
                 };
             }
 
+            // 5/12: l'anglès i les frases seguits són un sol punt («English»), a la llista i a la frase de la missió
+            const ANGLES_I_FRASES = { icono: '🇬🇧', paso: () => 'English' };
+            function grupsMissio(bloques) {
+                const grups = [];
+                bloques.forEach((b, i) => {
+                    if (b.tipo === 'frases' && i > 0 && bloques[i - 1].tipo === 'angles' && !b.ahir && !bloques[i - 1].ahir) grups[grups.length - 1].push(i);
+                    else grups.push([i]);
+                });
+                return grups;
+            }
+            const unAngles = (bloques, g) => g.length > 1 && bloques[g[0]].tipo === 'angles';
             function textoMision(m, f = fetSetmana()) {
-                return m.bloques.map(b => (b.tipo === 'setmana' ? infoSetmana(f) : infoBloque(b)).paso(b.n));
+                return grupsMissio(m.bloques).map(g => {
+                    const b = m.bloques[g[0]];
+                    return unAngles(m.bloques, g) ? ANGLES_I_FRASES.paso() : (b.tipo === 'setmana' ? infoSetmana(f) : infoBloque(b)).paso(b.n);
+                });
             }
             const fraseMision = (m, f) => `La missió d'avui: ${textoMision(m, f).join('. ')}.`.replace(/\?\./g, '?');
 
@@ -5282,8 +5300,10 @@
                 document.getElementById('mision-hecha').hidden = !hecha;
                 document.getElementById('mision-titulo').textContent = m.titulo;
                 const desde = bloqueGuardado(m);
-                document.getElementById('mision-pasos').innerHTML = m.bloques
-                    .map((b, i) => `<li class="${i < desde ? 'hecho' : ''}">${i < desde ? '✅' : infoBloque(b).icono} ${infoBloque(b).paso(b.n)}${b.ahir ? " (d'ahir)" : ''}</li>`).join('');
+                document.getElementById('mision-pasos').innerHTML = grupsMissio(m.bloques).map(g => {
+                    const b = m.bloques[g[0]], fet = g[g.length - 1] < desde, t = unAngles(m.bloques, g) ? ANGLES_I_FRASES : infoBloque(b);
+                    return `<li class="${fet ? 'hecho' : ''}">${fet ? '✅' : t.icono} ${t.paso(b.n)}${b.ahir ? " (d'ahir)" : ''}</li>`;
+                }).join('');
             }
 
             // Si se borra el almacenamiento del iPad, reconstruir el plan desde Supabase
@@ -5378,8 +5398,11 @@
 
             function mostrarIntroBloque() {
                 const t = infoBloque(bloqueActual());
-                document.getElementById('intro-icono').textContent = t.icono;
-                document.getElementById('intro-titulo').textContent = t.nombre;
+                // 5/12: les frases just després de l'anglès són el mateix punt: «English · ara, frases»
+                const anterior = sesion.mision.bloques[sesion.iBloque - 1];
+                const seguitAngles = bloqueActual().tipo === 'frases' && anterior && anterior.tipo === 'angles';
+                document.getElementById('intro-icono').textContent = seguitAngles ? '🇬🇧' : t.icono;
+                document.getElementById('intro-titulo').textContent = seguitAngles ? 'English · ara, frases' : t.nombre;
                 document.getElementById('intro-texto').textContent = t.instr;
                 document.getElementById('intro-ejemplo').textContent = t.ejemplo;
                 // Romanos (desde el 1/11): primero la chuleta en papel, la mira papá, y entonces empieza

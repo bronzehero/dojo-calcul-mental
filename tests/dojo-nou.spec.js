@@ -1180,3 +1180,41 @@ test.describe('Des del 6/12: MCD i mcm del dossier', () => {
         expect(sa2.filter(x => x.bloc === 8).length).toBe(2);
     });
 });
+
+// 5/12 (papà; ella s'hi queixava el 2/12): l'anglès li sortia en dos punts (English … paraules … frases) i se li feia llarg.
+// Des d'ara, les frases van just després de l'anglès i a la llista (i a la frase de la missió) són un sol punt.
+test.describe('Des del 5/12: l\'anglès en un sol punt', () => {
+    const AMB = { ...TOTS, frases: true };
+    test('a la llista, un sol «English» i cap «Frases en anglès»; les paraules, després', async ({ page }) => {
+        await preparar(page, '2026-12-06', AMB);
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const p = await pasos(page);
+        expect(p.filter(x => x.includes('English')).length).toBe(1);
+        expect(p.join(' | ')).not.toContain('Frases en anglès');
+        expect(p.findIndex(x => x.includes('English'))).toBeLessThan(p.findIndex(x => x.includes('Paraules')));
+    });
+    test('si l\'anglès ja està fet, les frases surten com a «English · ara, frases»', async ({ page }) => {
+        await preparar(page, '2026-12-06', AMB);
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        // Comença la missió i, com si hagués fet les mates i l'anglès, la deixa just abans de les frases
+        await page.click('#btn-start-game');
+        await page.evaluate(() => {
+            const p = JSON.parse(localStorage.getItem('dojo_plan'));
+            const i = p.enCurso.bloques.findIndex(b => b.tipo === 'frases');
+            if (p.enCurso.bloques[i - 1].tipo !== 'angles') throw new Error('les frases no van just després de l\'anglès');
+            p.enCurso.bloque = i;
+            delete p.enCurso.cola;
+            localStorage.setItem('dojo_plan', JSON.stringify(p));
+        });
+        await page.reload();
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        // l'English (anglès + frases) encara no està fet: no surt ratllat; les mates, sí
+        const p = await pasos(page);
+        const en = p.find(x => x.includes('English'));
+        expect(en).not.toContain('✅');
+        expect(p[0]).toContain('✅');
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toHaveText('English · ara, frases');
+        await expect(page.locator('#intro-icono')).toHaveText('🇬🇧');
+    });
+});
