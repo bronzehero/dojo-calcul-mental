@@ -2890,10 +2890,60 @@
                 return [`Quin nombre és ${f}?`, String(prod), [String(suma), xs.join('')], `${xs.join(' × ')} = ${prod}. Es multiplica, no se suma ni s'ajunta.`];
             });
             const sa2Fitxa = ([preg, bona, altres, explica]) => ({ bloc: 7, preg, bona, altres, explica });
+            // Dossier 2.5, pàg. 19-25: MCD i mcm. 5/12: a classe ja han fet l'ex. 33 (4 de 4 bé) i de deures tenen el 32.
+            // Els números, els del dossier tal qual: exemples (pàg. 19, 21-23) i ex. 29-34. Des del 6/12, un de MCD i un de mcm cada dia;
+            // per fer-hi lloc, els criteris de divisibilitat passen de 4 a 2 (el del 3, que és el difícil, i un dels altres).
+            // L'explicació, amb la regla de la profe (pàg. 20 i 23) i les descomposicions. A la veu, el nom sencer (no «MCD»).
+            const SA2_MCD_DES_DE = '2026-12-06';
+            const SA2_MCD_CALC = [[9, 18, 15], [24, 36, 42], [100, 20, 10], [5, 9, 45], [12, 36], [54, 30], [45, 75], [10, 15], [4, 20], [5, 7]];
+            const SA2_MCM_CALC = [[5, 12], [14, 147], [45, 75], [4, 6, 8], [6, 10], [9, 20, 15], [12, 30], [10, 15], [4, 20], [5, 7]];
+            const SA2_MCD_CF = [
+                [[10, 12], 3, 'Fals: el 3 no és divisor de 10. (10 = 2·5, 12 = 2²·3: repetit, un 2 → MCD = 2.)'],
+                [[15, 5], 5, 'Cert: el 5 divideix el 15. Si un divideix l\'altre, el MCD és el petit.'],
+                [[7, 11], 77, 'Fals: el MCD mai és més gran que els nombres. 7 i 11 són primers: MCD = 1.'],
+                [[4, 3], 1, 'Cert: 4 = 2·2 i el 3 és primer. Cap repetit: MCD = 1 (primers entre ells).']
+            ];
+            const SA2_MCM_CF = [
+                [[10, 12], 120, 'Fals: 120 és múltiple dels dos, però n\'hi ha un de més petit, el 60 (10 = 2·5, 12 = 2²·3 → 2²·3·5 = 60).'],
+                [[15, 5], 15, 'Cert: 15 és múltiple de 5. Si un és múltiple de l\'altre, el mcm és el gran.'],
+                [[7, 11], 77, 'Cert: són primers, el mcm és multiplicar-los: 7·11 = 77.'],
+                [[20, 2], 10, 'Fals: 10 no és múltiple de 20. El mcm mai és més petit que el nombre gran: és 20.']
+            ];
+            const SA2_REGLA_MCD = 'MCD: de les bases repetides, les més petites i prou. Mai és més gran que el nombre petit.';
+            const SA2_REGLA_MCM = 'mcm: de les bases repetides les més grans, i totes les no repetides. Mai és més petit que el nombre gran.';
+            const mcdDe = xs => xs.reduce((a, b) => { while (b) [a, b] = [b, a % b]; return a; });
+            const mcmDe = xs => xs.reduce((a, b) => a * b / mcdDe([a, b]));
+            function factStr(n) {
+                const exp = {}, sup = { 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
+                for (let d = 2, m = n; m > 1; d++) while (m % d === 0) { exp[d] = (exp[d] || 0) + 1; m /= d; }
+                return Object.entries(exp).map(([p, e]) => p + (e > 1 ? sup[e] : '')).join('·');
+            }
+            const llistaCa = xs => xs.slice(0, -1).join(', ') + ' i ' + xs[xs.length - 1];
+            function sa2McdMcm(tipus, xs, donat, explicaCf) {
+                const mcd = tipus === 'MCD', real = mcd ? mcdDe(xs) : mcmDe(xs), nom = mcd ? 'màxim comú divisor' : 'mínim comú múltiple';
+                const regla = mcd ? SA2_REGLA_MCD : SA2_REGLA_MCM, desc = xs.map(n => `${n} = ${factStr(n)}`).join(' · ');
+                if (donat !== undefined)
+                    return { bloc: 8, preg: `${tipus} (${xs.join(', ')}) = ${donat}. Cert o fals?`, veu: `El ${nom} de ${llistaCa(xs)} és ${donat}. Cert o fals?`,
+                        bona: donat === real ? 'Cert' : 'Fals', altres: [donat === real ? 'Fals' : 'Cert'], explica: `${explicaCf} ${regla}` };
+                const prod = xs.reduce((a, b) => a * b, 1);
+                const cand = mcd ? [mcmDe(xs), Math.min(...xs), real * 2, 1] : [mcdDe(xs), prod, Math.max(...xs), real * 2];
+                const altres = [...new Set(cand.filter(v => v !== real))].slice(0, 2).map(String);
+                const fr = factStr(real);
+                const resultat = mcd && real === 1 ? 'Cap factor repetit a tots: MCD = 1.'
+                    : `${mcd ? 'De les repetides, les més petites' : 'Totes, les més grans'}: ${fr === String(real) ? real : `${fr} = ${real}`}.`;
+                return { bloc: 8, preg: `${tipus} (${xs.join(', ')}) = ?`, veu: `${mcd ? 'Màxim comú divisor' : 'Mínim comú múltiple'} de ${llistaCa(xs)}?`,
+                    bona: String(real), altres, explica: `${desc}. ${resultat} ${regla}` };
+            }
+            const SA2_MCD_TOTES = () => [...SA2_MCD_CALC.map(xs => sa2McdMcm('MCD', xs)), ...SA2_MCD_CF.map(([xs, v, e]) => sa2McdMcm('MCD', xs, v, e))];
+            const SA2_MCM_TOTES = () => [...SA2_MCM_CALC.map(xs => sa2McdMcm('mcm', xs)), ...SA2_MCM_CF.map(([xs, v, e]) => sa2McdMcm('mcm', xs, v, e))];
             function sa2FitxesLlargues() {
-                // Una de cada criteri (2, 3, 5 i 10) i dues de descomposició (una de descompondre i una de «quin nombre és»)
-                const div = [2, 3, 5, 10].map(d => sa2Divisible(d, shuffle(SA2_DIVISIBLES[d])[0]));
-                return [...div, sa2Fitxa(shuffle(SA2_FACTORS)[0]), sa2Fitxa(shuffle(SA2_FACT_NOMBRE)[0])];
+                // Fins al 5/12: una de cada criteri (2, 3, 5 i 10) i dues de descomposició (una de descompondre i una de «quin nombre és»)
+                // Des del 6/12: criteris del 3 i d'un dels altres, les dues de descomposició, un MCD i un mcm
+                const mcdMcm = hoy() >= SA2_MCD_DES_DE;
+                const criteris = mcdMcm ? [3, shuffle([2, 5, 10])[0]] : [2, 3, 5, 10];
+                const div = criteris.map(d => sa2Divisible(d, shuffle(SA2_DIVISIBLES[d])[0]));
+                const nous = mcdMcm ? [shuffle(SA2_MCD_TOTES())[0], shuffle(SA2_MCM_TOTES())[0]] : [];
+                return [...div, sa2Fitxa(shuffle(SA2_FACTORS)[0]), sa2Fitxa(shuffle(SA2_FACT_NOMBRE)[0]), ...nous];
             }
             const sa2Construeix = () => hoy() >= SA2_CONSTRUEIX_DES_DE;
             // L'explicació nova es diu en veu alta el primer dia (clau de veu pròpia), i després un cop per setmana com les altres
@@ -4560,7 +4610,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-03a';
+            const VERSIO_APP = '2026-12-05a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4718,7 +4768,8 @@
             window.__itemsTonicaV = () => itemsTonica().map(w => ({ paraula: paraulaTonica(w), versions: !!w.versions }));
             window.__veuVersions = p => veuVersions(TONICA_PARAULES.find(w => paraulaTonica(w) === p));
             window.__itemsBio = () => itemsBio().map(x => ({ bloc: x.bloc, preg: x.preg }));
-            window.__itemsSa2 = () => itemsSa2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, num: !!x.num, op: x.op, titol: x.titol }));
+            window.__itemsSa2 = () => itemsSa2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, num: !!x.num, op: x.op, titol: x.titol, veu: x.veu }));
+            window.__sa2McdMcm = () => [...SA2_MCD_TOTES(), ...SA2_MCM_TOTES()];
             window.__itemsAngles = () => itemsAngles().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, veu: x.veu }));
             window.__veuPregAngles = veuPregAngles;
             window.__itemsMusica = () => itemsMusica().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, any: x.any, explica: x.explica }));
@@ -4810,6 +4861,7 @@
                 [...SA2_PRIMERS, ...SA2_TRAMPA].forEach(x => t.add(sa2Primer(x).preg));
                 Object.entries(SA2_DIVISIBLES).forEach(([d, ns]) => ns.forEach(s => t.add(sa2Divisible(Number(d), s).preg)));
                 [...SA2_FACTORS, ...SA2_FACT_NOMBRE].forEach(([preg]) => t.add(preg));
+                [...SA2_MCD_TOTES(), ...SA2_MCM_TOTES()].forEach(x => t.add(x.veu));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
                 CD_PARAULES.forEach(([w]) => { t.add(`«${w}»: diftong o hiat?`); t.add(`«${w}»: digues-la a cops. Les vocals, juntes o separades?`); });
                 for (const aS of [conSa2, m => m]) for (const aT of [conTonica, m => m]) for (const aB of [conBio, m => m])
@@ -5825,7 +5877,7 @@
                         preg: tipo === 'angles' && (x.bloc === 3 || (x.bloc === 5 && !x.preg.endsWith(':'))) ? 'Com s\'escriu en anglès?'
                             : tipo === 'angles' && x.bloc >= 4 ? 'Quina està bé?' : 'Quina és la bona?',
                         opcions: shuffle([x.bona, ...x.altres]), solucio: x.bona, explica: x.explica, veu: x.veu, fix: x,
-                        veuPreg: llegeixPregunta(tipo) ? (tipo === 'angles' ? veuPregAngles(x.preg) : x.preg) : null, escoltat: 0 };
+                        veuPreg: llegeixPregunta(tipo) ? (tipo === 'angles' ? veuPregAngles(x.preg) : (x.veu || x.preg)) : null, escoltat: 0 };
                 }
                 if (tipo === 'bio') {
                     const x = sesion.fijos[sesion.hechos];

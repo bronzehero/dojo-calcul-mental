@@ -1124,3 +1124,59 @@ test.describe('Des del 4/12: mates SA2 llargues, amb divisibilitat i factors pri
         expect(sa2.filter(x => x.bloc === 7).length).toBe(2);
     });
 });
+
+// 5/12: a classe ja fan MCD i mcm (ex. 33 de la pàg. 25 fet, 4 de 4; deures, el 32). Des del 6/12, un MCD i un mcm al dia
+// amb els números del dossier (pàg. 19-25); els criteris de divisibilitat passen a 2 (el del 3 i un altre).
+test.describe('Des del 6/12: MCD i mcm del dossier', () => {
+    const mcd = xs => xs.reduce((a, b) => { while (b) [a, b] = [b, a % b]; return a; });
+    const mcm = xs => xs.reduce((a, b) => a * b / mcd([a, b]));
+    const real = (t, xs) => t === 'MCD' ? mcd(xs) : mcm(xs);
+    const comprovaMcd = x => {
+        const m = x.preg.match(/^(MCD|mcm) \(([\d, ]+)\) = (\?|\d+)(\. Cert o fals\?)?$/);
+        expect(m, x.preg).not.toBeNull();
+        const xs = m[2].split(', ').map(Number), r = real(m[1], xs);
+        if (m[3] === '?') {
+            expect(x.bona).toBe(String(r));
+            expect(x.altres.length).toBe(2);
+            expect(x.altres).not.toContain(x.bona);
+        } else expect(x.bona).toBe(Number(m[3]) === r ? 'Cert' : 'Fals');
+        expect(x.veu).toMatch(/^(Màxim comú divisor|Mínim comú múltiple|El màxim comú divisor|El mínim comú múltiple) de /);
+    };
+    test('el 5/12 encara no hi són', async ({ page }) => {
+        await preparar(page, '2026-12-05', { sa2: true });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.filter(x => x.bloc === 8)).toEqual([]);
+        expect(sa2.filter(x => x.bloc === 6).length).toBe(4);
+    });
+    test('el 6/12: 16, amb un MCD, un mcm, dos criteris (un del 3) i dos de factors', async ({ page }) => {
+        await preparar(page, '2026-12-06', { sa2: true });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.length).toBe(16);
+        const b8 = sa2.filter(x => x.bloc === 8);
+        expect(b8.map(x => x.preg.slice(0, 3)).sort()).toEqual(['MCD', 'mcm']);
+        b8.forEach(comprovaMcd);
+        const div = sa2.filter(x => x.bloc === 6).map(x => Number(x.preg.match(/per (\d+)\?$/)[1]));
+        expect(div.length).toBe(2);
+        expect(div).toContain(3);
+        expect(sa2.filter(x => x.bloc === 7).length).toBe(2);
+        expect(new Set(sa2.map(x => x.preg)).size).toBe(16);
+    });
+    test('totes les del banc, ben calculades i amb la regla de la profe a l\'explicació', async ({ page }) => {
+        await preparar(page, '2026-12-06', { sa2: true });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const totes = await page.evaluate(() => window.__sa2McdMcm());
+        expect(totes.length).toBe(28);
+        totes.forEach(comprovaMcd);
+        totes.forEach(x => expect(x.explica).toMatch(/de les bases repetides/));
+    });
+    test('amb 8 fallades d\'altres dies, el MCD i el mcm no es retallen', async ({ page }) => {
+        const falla = Array.from({ length: 8 }, (_, i) => ({ bloc: 4, preg: `Frase de prova ${i}.`, bona: 'Cert', altres: ['Fals'], explica: 'x' }));
+        await preparar(page, '2026-12-06', { sa2: true }, { sa2: { falla } });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const sa2 = await page.evaluate(() => window.__itemsSa2());
+        expect(sa2.length).toBe(16);
+        expect(sa2.filter(x => x.bloc === 8).length).toBe(2);
+    });
+});
