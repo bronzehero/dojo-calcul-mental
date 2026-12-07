@@ -2,6 +2,8 @@
 // la resta, només el que té examen a prop (tònica, bio fins al 16/11, anglès). Fora el pas10, la de la setmana i els accents;
 // el laboratori i les paraules, només els dies amb menys de 3 blocs d'examen.
 const { test, expect, URL_APP, simularSupabase } = require('./ayudas');
+const fs = require('fs');
+const path = require('path');
 
 const PROHIBIDO_EN_PANTALLA = /segons|cronòmetre|errades|errors|fallades|fallos|\d+\s*\/\s*\d+|malament|incorrect/i;
 const PLAN_ACABAT = [1, 2, 3, 4, 5, 6].map(id => ({ id, fecha: '2026-01-01' })).concat([{ id: 10, fecha: '2026-10-21' }]);
@@ -918,7 +920,7 @@ test.describe('Des del 25/11: català, diftongs, hiat i dièresi', () => {
         await page.click('#btn-intro-vamos');
         await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().veuPreg)).toBeTruthy();
         const a = await page.evaluate(() => window.__tema1Actual());
-        expect(a.veuPreg).toBe(a.texto);
+        expect(a.veuPreg).toBe(a.img ? (a.texto.endsWith('tipus') ? 'De quin tipus és aquest senyal?' : 'Què vol dir aquest senyal?') : a.texto);
         await expect(page.locator('#btn-escoltar-tonica')).toBeVisible();
         await expect(page.locator('#tema1-opcions .tema1-btn').first()).toBeEnabled({ timeout: 12000 });
     });
@@ -1243,9 +1245,15 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
         const textos = await page.evaluate(() => window.__textosVeu());
         for (const p of totes) {
             expect(new Set([p[2], ...p[3]]).size, p[1]).toBe(1 + p[3].length);
-            expect(textos, p[1]).toContain(p[1]);
+            expect(textos, p[1]).toContain(p[6] || p[1]);
             expect(p[4], p[1]).toBeTruthy();
         }
+        // Papà, 7/12: els senyals no es descriuen amb paraules; surt la imatge de la profe
+        expect(totes.filter(p => p[0] === 2 && !p[5]).map(p => p[1]).filter(q => /senyal (rodó|triangular|quadrat)|^«|^El senyal/i.test(q))).toEqual([]);
+        const amb = totes.filter(p => p[5]);
+        expect(amb.filter(p => p[1].startsWith('senyal')).length).toBe(36);
+        expect(amb.filter(p => p[1].startsWith('eina')).length).toBe(58);
+        for (const p of amb) expect(fs.existsSync(path.resolve(__dirname, '..', 'img', 'taller', p[5] + '.png')), p[5]).toBe(true);
         // El que va fallar al Full 02: on no hi ha coma per moure
         expect(totes.find(p => p[1] === '150 mm són…')[2]).toBe('15 cm');
         expect(totes.find(p => p[1] === '5 cm són…')[2]).toBe('50 mm');
@@ -1257,7 +1265,21 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
         await page.click('#btn-intro-vamos');
         await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().veuPreg)).toBeTruthy();
         const a = await page.evaluate(() => window.__tema1Actual());
-        expect(a.veuPreg).toBe(a.texto);
+        expect(a.veuPreg).toBe(a.img ? (a.texto.endsWith('tipus') ? 'De quin tipus és aquest senyal?' : 'Què vol dir aquest senyal?') : a.texto);
         await expect(page.locator('#tema1-opcions .tema1-btn').first()).toBeEnabled({ timeout: 12000 });
+    });
+    test('els senyals surten amb la imatge, i la pregunta, en veu', async ({ page }) => {
+        await preparar(page, '2026-12-07', { taller: true });
+        // Només senyals amb imatge, perquè el primer ja en sigui un
+        await page.evaluate(() => localStorage.setItem('dojo_taller', JSON.stringify({ falla: window.__preguntesTria().taller
+            .filter(p => p[5]).slice(0, 6).map(([bloc, preg, bona, altres, explica, img, veu]) => ({ bloc, preg, bona, altres, explica, img, veu })) })));
+        await page.reload();
+        await page.click('#btn-start-game');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().img)).toBeTruthy();
+        const img = page.locator('.taller-senyal img');
+        await expect(img).toBeVisible();
+        await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+        await expect(page.locator('#tema1-preg')).toHaveText(/aquest senyal\?$/);
     });
 });

@@ -1115,6 +1115,8 @@
         /* Castellano: el texto corto, a la izquierda y legible; la viñeta, grande */
         .op-cast-text .operation-text { font-size: 1.45rem; font-weight: 600; line-height: 1.55; text-align: left; letter-spacing: 0.02em; }
         .op-cast-dibuix .operation-text { width: 100%; }
+        .taller-senyal { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+        .taller-senyal img { width: 11rem; height: 11rem; object-fit: contain; background: #fff; border-radius: 0.8rem; padding: 0.4rem; }
         .op-cast-dibuix #op-factors { display: block; width: 100%; }
         .dibuix-cast { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 14px; border: 3px solid #1e293b; background: #fff; }
         .btn-escoltar-xifra { width: 100%; margin-top: 14px; font-size: 1.3rem; padding: 12px; background: #faf5ff; border: 2px solid #e9d5ff; border-radius: 16px; color: #6b21a8; }
@@ -3500,24 +3502,10 @@
                 [1, 'Amb una eina que talla o punxa, on no poses mai cap part del cos?', 'Davant de l\'eina, en la seva direcció', ['Al costat', 'Darrere de l\'eina'], 'Amb una eina que talla o punxa, mai cap part del cos en la seva direcció. I concentra\'t en el que fas.'],
                 [1, 'Abans de sortir del taller, què es fa?', "S'escombra, s'endreça i es pugen les cadires", ['Es deixa tot per a la classe següent', 'Només es renten les mans'], 'Abans de sortir: escombrar, netejar, endreçar i pujar les cadires sobre la taula.'],
                 // 2 · els senyals
-                [2, 'Un senyal rodó, amb el fons blau i la figura blanca, és de…', 'Obligació', ['Prohibició', 'Perill', 'Auxili'], TA_SENYALS],
-                [2, 'Un senyal triangular, groc i amb la vora negra, és de…', 'Perill', ['Obligació', 'Prohibició', 'Auxili'], TA_SENYALS],
-                [2, 'Un senyal quadrat, verd o vermell, amb la figura blanca, és d\'…', 'Auxili', ['Obligació', 'Perill', 'Prohibició'], TA_SENYALS],
-                [2, 'Un senyal rodó, amb la vora vermella, una ratlla i el fons blanc, és de…', 'Prohibició', ['Obligació', 'Perill', 'Auxili'], TA_SENYALS],
                 [2, 'Quants tipus de senyals hi ha?', '4: obligació, perill, auxili i prohibició', ['2: permès i prohibit', '3: blau, groc i vermell'], TA_SENYALS],
                 [2, 'Quina forma i quin color té un senyal d\'obligació?', 'Rodó i blau', ['Triangle i groc', 'Quadrat i verd'], TA_SENYALS],
                 [2, 'Quina forma i quin color té un senyal de perill?', 'Triangle groc, amb la vora negra', ['Rodó i blau', 'Quadrat i vermell'], TA_SENYALS],
-                [2, '«Protecció obligatòria dels ulls» és un senyal de…', 'Obligació', ['Perill', 'Prohibició', 'Auxili'], TA_SENYALS],
-                [2, '«Protecció obligatòria del cap» és un senyal de…', 'Obligació', ['Perill', 'Prohibició', 'Auxili'], TA_SENYALS],
-                [2, '«Materials inflamables» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
-                [2, '«Materials tòxics» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
-                [2, '«Materials explosius» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
-                [2, 'El senyal de l\'extintor és d\'…', 'Auxili', ['Perill', 'Obligació', 'Prohibició'], TA_SENYALS],
-                [2, 'El senyal de «primers auxilis» és d\'…', 'Auxili', ['Perill', 'Obligació', 'Prohibició'], TA_SENYALS],
-                [2, 'El senyal de «direcció de sortida» és d\'…', 'Auxili', ['Obligació', 'Perill', 'Prohibició'], TA_SENYALS],
-                [2, '«Prohibit fumar» és un senyal de…', 'Prohibició', ['Perill', 'Obligació', 'Auxili'], TA_SENYALS],
-                [2, '«Aigua no potable» és un senyal de…', 'Prohibició', ['Perill', 'Auxili', 'Obligació'], TA_SENYALS],
-                [2, '«Prohibit encendre foc» és un senyal de…', 'Prohibició', ['Perill', 'Auxili', 'Obligació'], TA_SENYALS],
+                // amb la imatge del senyal (les de la profe): de quin tipus és i què vol dir. Afegides a sota (TALLER_SENYALS).
                 // 3 · les eines
                 [3, 'El martell és una eina de…', 'Percussió', ['Tall', 'Perforació'], TA_EINES],
                 [3, 'Les tisores i la serra d\'arquet són eines de…', 'Tall', ['Percussió', 'Abrasió'], TA_EINES],
@@ -3567,12 +3555,82 @@
                 [5, 'Una necessitat secundària (no essencial) és…', 'Jugar a la consola', ['Protegir-nos del fred', 'Alimentar-nos'], 'Bàsiques: per sobreviure (menjar, protegir-se del fred, de la calor, de la pluja i dels animals). Secundàries: no essencials (viatjar, música, consoles).'],
                 [5, 'Qui fabrica eines?', 'Només els humans', ['Els humans i els ximpanzés', 'Tots els animals'], 'Alguns animals UTILITZEN eines (pedres, branquetes), però només els humans les FABRIQUEM.']
             ];
+            // Senyals amb la IMATGE (papà, 7/12: no descriure el senyal amb paraules; a l'examen el veurà dibuixat).
+            // [imatge, tipus, què vol dir]: les imatges són les del Full 01 de la profe (img/taller/).
+            const TALLER_SENYALS = [
+                ['ob_ulls', 'Obligació', 'Protecció obligatòria dels ulls'], ['ob_cap', 'Obligació', 'Protecció obligatòria del cap'],
+                ['ob_oides', 'Obligació', 'Protecció obligatòria de les oïdes'], ['ob_peus', 'Obligació', 'Protecció obligatòria dels peus'],
+                ['pe_inflamables', 'Perill', 'Materials inflamables'], ['pe_explosius', 'Perill', 'Materials explosius'],
+                ['pe_toxics', 'Perill', 'Materials tòxics'], ['pe_radioactius', 'Perill', 'Materials radioactius'],
+                ['au_manega', 'Auxili', "Mànega d'incendis"], ['au_sortida', 'Auxili', 'Direcció de sortida'],
+                ['au_extintor', 'Auxili', 'Extintor'], ['au_primers', 'Auxili', 'Primers auxilis'], ['au_telefon', 'Auxili', "Telèfon d'emergències"],
+                ['pr_fumar', 'Prohibició', 'Prohibit fumar'], ['pr_foc', 'Prohibició', 'Prohibit encendre foc'],
+                ['pr_vianants', 'Prohibició', 'Prohibit el pas de vianants'], ['pr_noautoritzades', 'Prohibició', 'Prohibit a persones no autoritzades'],
+                ['pr_aigua', 'Prohibició', 'Aigua no potable']
+            ];
+            const TA_FORMA = { Obligació: 'rodó i blau', Perill: 'triangle groc amb la vora negra', Auxili: 'quadrat, verd o vermell', Prohibició: 'rodó, vora vermella i ratlla' };
+            const TA_PREG_TIPUS = 'De quin tipus és aquest senyal?', TA_PREG_VOL = 'Què vol dir aquest senyal?';
+            // La «preg» és la clau (única, per guardar les fallades); el que es veu i se sent és la imatge i «veu».
+            TALLER_SENYALS.forEach(([img, tipus, vol]) => {
+                TALLER_PREGUNTES.push([2, `senyal ${img}: tipus`, tipus, ['Obligació', 'Perill', 'Auxili', 'Prohibició'].filter(t => t !== tipus),
+                    `${tipus}: ${TA_FORMA[tipus]}. Aquest vol dir «${vol}».`, img, TA_PREG_TIPUS]);
+                const germans = shuffle(TALLER_SENYALS.filter(x => x[1] === tipus && x[0] !== img)).slice(0, 2).map(x => x[2]);
+                TALLER_PREGUNTES.push([2, `senyal ${img}: què vol dir`, vol, germans,
+                    `«${vol}». És de ${tipus.toLowerCase()} (${TA_FORMA[tipus]}).`, img, TA_PREG_VOL]);
+            });
+            // Eines amb la IMATGE (les de «03. Eines» de la profe): quina és i de quin tipus
+            const TALLER_EINES = [
+                ['e_martell', 'Martell', 'Percussió'],
+                ['e_tisores', 'Tisores', 'Tall'],
+                ['e_serra_darquet', "Serra d'arquet", 'Tall'],
+                ['e_xerrac', 'Xerrac', 'Tall'],
+                ['e_llima', 'Llima', 'Abrasió (fricció)'],
+                ['e_raspa', 'Raspa', 'Abrasió (fricció)'],
+                ['e_paper_de_vidre', 'Paper de vidre', 'Abrasió (fricció)'],
+                ['e_trepant', 'Trepant', 'Perforació'],
+                ['e_broca', 'Broca', 'Perforació'],
+                ['e_barrina', 'Barrina', 'Perforació'],
+                ['e_punxo', 'Punxó', 'Perforació'],
+                ['e_alicates_universals', 'Alicates universals', 'Agafar o retenir'],
+                ['e_tenalles', 'Tenalles', 'Agafar o retenir'],
+                ['e_cargol_de_banc', 'Cargol de banc', 'Passives (aguanten la peça)'],
+                ['e_mordassa', 'Mordassa', 'Passives (aguanten la peça)'],
+                ['e_serjant', 'Sargent', 'Passives (aguanten la peça)'],
+                ['e_tornavis', 'Tornavís', 'Cargolar'],
+                ['e_clau_fixa', 'Clau fixa', 'Cargolar'],
+                ['e_clau_sisavada_clau_allen', 'Clau Allen', 'Cargolar'],
+                ['e_clau_anglesa', 'Clau anglesa', 'Cargolar'],
+                ['e_cinta_metrica', 'Cinta mètrica', 'Mesurar, traçar i marcar'],
+                ['e_regle', 'Regle', 'Mesurar, traçar i marcar'],
+                ['e_escaire', 'Escaire', 'Mesurar, traçar i marcar'],
+                ['e_peu_de_rei', 'Peu de rei', 'Mesurar, traçar i marcar'],
+                ['e_compas', 'Compàs', 'Mesurar, traçar i marcar'],
+                ['e_nivell', 'Nivell', 'Mesurar, traçar i marcar'],
+                ['e_soldador_electric', 'Soldador elèctric', 'Soldar o adherir'],
+                ['e_bufador_soldador_de_gas', 'Bufador', 'Soldar o adherir'],
+                ['e_pistola_termoencoladora', 'Pistola termoencoladora', 'Soldar o adherir']
+            ];
+            const TA_PREG_EINA = 'Quina eina és aquesta?', TA_PREG_FAMILIA = 'De quin tipus és aquesta eina?';
+            const TA_FAMILIES = [...new Set(TALLER_EINES.map(x => x[2]))];
+            TALLER_EINES.forEach(([img, nom, fam]) => {
+                const mateixa = shuffle(TALLER_EINES.filter(x => x[2] === fam && x[1] !== nom)).map(x => x[1]);
+                const altra = shuffle(TALLER_EINES.filter(x => x[2] !== fam)).map(x => x[1]);
+                TALLER_PREGUNTES.push([3, `eina ${img}: quina és`, nom, [...mateixa.slice(0, 1), ...altra].slice(0, 2),
+                    `${nom}: eina de ${fam.toLowerCase()}.`, img, TA_PREG_EINA]);
+                TALLER_PREGUNTES.push([3, `eina ${img}: tipus`, fam, shuffle(TA_FAMILIES.filter(f => f !== fam)).slice(0, 2),
+                    `${nom}: ${fam.toLowerCase()}. ${TA_EINES}`, img, TA_PREG_FAMILIA]);
+            });
+            // Les fallades d'abans que ja no hi són (els senyals descrits amb paraules) no tornen
+            const TALLER_VALIDES = new Set(TALLER_PREGUNTES.map(p => p[1]));
+            const fitxaTaller = ([bloc, preg, bona, altres, explica, img, veu]) => ({ bloc, preg, bona, altres, explica, ...(img ? { img, veu } : {}) });
+            const htmlSenyal = x => `<div class="taller-senyal"><img src="img/taller/${x.img}.png" alt="Senyal"></div>`;
             // 12 al dia: 2 de normes, 3 de senyals, 3 d'eines, 2 de mesures, 2 del procés (les fallades d'ahir, primer)
             const TALLER_PER_DIA = [2, 3, 3, 2, 2];
             const itemsTaller = () => {
-                if (leerTria('taller').fet === hoy()) return itemsTria('taller', [], 0);
+                const val = f => TALLER_VALIDES.has(f.preg);
+                if (leerTria('taller').fet === hoy()) return itemsTria('taller', [], 0, val);
                 const noves = [1, 2, 3, 4, 5].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1]));
-                return itemsTria('taller', shuffle(noves).map(fitxaTria), 12);
+                return itemsTria('taller', shuffle(noves).map(fitxaTaller), 12, val);
             };
             const tallerPendent = m => dojoNou(m) && hoy() >= TALLER_DES_DE && hoy() <= TALLER_FINS && !leerTria('taller').pausa && itemsTaller().length > 0;
             const conTaller = m => ({ ...m, bloques: [...m.bloques, { tipo: 'taller' }] });
@@ -4715,7 +4773,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-07';
+            const VERSIO_APP = '2026-12-07b';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4881,7 +4939,7 @@
             window.__anotarTria = (clau, it, ok) => anotarTria(clau, it, ok);
             window.__itemsCastu2 = () => itemsCastu2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona }));
             window.__itemsCatdif = () => itemsCatdif().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
-            window.__itemsTaller = () => itemsTaller().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
+            window.__itemsTaller = () => itemsTaller().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, img: x.img, veu: x.veu, explica: x.explica }));
             window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES, taller: TALLER_PREGUNTES });
             window.__anglesPreguntes = () => ANGLES_PREGUNTES;
             window.__anglesCopies = () => ANGLES_PREGUNTES.map(p => fraseCopiaAngles({ veu: veuAngles(p[5]) }));
@@ -4892,7 +4950,7 @@
             window.__parensActual = () => item && item.tipo === 'parens' ? { n: item.idx, modo: item.modo, esperado: item.esperado, format: item.format || null, opcions: item.opcions || null } : null;
             window.__xifraActual = () => item && ['xifra', 'sentir'].includes(item.tipo) ? { esperado: item.esperado, opcions: item.opcions.map(o => o.codi), n: item.n } : null;
 
-            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null } : null;
+            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null, img: (item.fix && item.fix.img) || null } : null;
             window.__textosVeu = () => {
                 const t = new Set(Object.values(TIPOS).filter(x => x.instr).map(x => x.voz || x.instr));
                 ROMANS_ESCALA.forEach(e => t.add(e.veu));
@@ -4970,7 +5028,7 @@
                 [...SA2_MCD_TOTES(), ...SA2_MCM_TOTES()].forEach(x => t.add(x.veu));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
                 // Des del 7/12, Tecno (el taller): les preguntes en veu i la missió amb Tecno després de les mates
-                TALLER_PREGUNTES.forEach(x => t.add(x[1]));
+                TALLER_PREGUNTES.forEach(x => t.add(x[6] || x[1]));
                 for (const aS of [conSa2, m => m]) for (const aA of [conAngles, m => m]) for (const aF of [m => m, conFrases])
                     for (const aP of [m => m, conParaules]) for (const aL of [m => m, conLab]) for (const M of [ENTRENAMENT, CONTROL])
                         t.add(fraseMision(aL(aP(aF(aA(conTaller(aS({ ...M, bloques: [] }))))))));
@@ -6011,9 +6069,9 @@
                     if (x.num) return { tipo, modo: `bloc${x.bloc}`, texto: x.op, html: htmlOperacion(x.op), sensIgual: !!x.sensIgual,
                         clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona, preg: x.titol, opcions: null, solucio: x.solucio,
                         explica: x.explica, diu: x.diu, fix: x, taula: sa2Taula(x) };
-                    return { tipo, modo: `bloc${x.bloc}`, texto: x.preg, clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona,
+                    return { tipo, modo: `bloc${x.bloc}`, texto: x.preg, ...(x.img ? { html: htmlSenyal(x) } : {}), clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona,
                         preg: tipo === 'angles' && (x.bloc === 3 || (x.bloc === 5 && !x.preg.endsWith(':'))) ? 'Com s\'escriu en anglès?'
-                            : tipo === 'angles' && x.bloc >= 4 ? 'Quina està bé?' : 'Quina és la bona?',
+                            : tipo === 'angles' && x.bloc >= 4 ? 'Quina està bé?' : x.img ? x.veu : 'Quina és la bona?',
                         opcions: shuffle([x.bona, ...x.altres]), solucio: x.bona, explica: x.explica, veu: x.veu, fix: x,
                         veuPreg: llegeixPregunta(tipo) ? (tipo === 'angles' ? veuPregAngles(x.preg) : (x.veu || x.preg)) : null, escoltat: 0 };
                 }
