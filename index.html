@@ -1695,6 +1695,7 @@
                 socials: { nombre: 'Socials per a l\'examen', icono: '🌋', instr: "Socials, per a l'examen de dimarts: el relleu. Llegeixes la pregunta i tries la bona entre tres. Si et va bé, digues la resposta en veu alta abans de tocar-la. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'On es nota més un terratrèmol? ➜ A l\'epicentre', paso: () => 'Socials per a l\'examen' },
                 sa2:     { nombre: 'Múltiples i divisors', icono: '🔢', instr: "Mates del tema nou: múltiples i divisors. Cada pregunta es contesta amb una multiplicació de les taules. Llegeixes la pregunta i tries la bona. Si et va bé, digues la multiplicació en veu alta abans de tocar. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Quin és divisor de 56? ➜ 7, perquè 7 × 8 = 56', paso: () => 'Múltiples i divisors' },
                 musica:  { nombre: 'Música per a l\'examen', icono: '🎬', instr: "Música i cinema, per a l'examen del divendres 27: els inicis del cinema, les primeres pel·lícules, el vocabulari, les funcions de la música, el Foley, Menken i Newman. Ara la pregunta te la llegeixo jo: escolta-la sencera. Si vols, torna-la a escoltar amb el botó. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Qui va fer la primera sessió de cinema? ➜ Els germans Lumière', paso: () => 'Música per a l\'examen' },
+                taller:  { nombre: 'Tecno: el taller', icono: '🔧', instr: "Tecno, per a l'examen del dijous 17: les normes del taller, els senyals, les eines, les mesures i el procés tecnològic. Com al vídeo. La pregunta te la llegeixo jo: escolta-la sencera. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'El martell és una eina de… ➜ Percussió', paso: () => 'Tecno: el taller' },
                 catdif:  { nombre: 'Català: diftongs, hiat i dièresi', icono: '🗣️', instr: "Català, per a l'examen del Raül. Fes-ho sempre igual, en tres passos. U: digues la paraula fluixet, a cops. Dos: les vocals, han anat juntes o separades? Tres: juntes, diftong; separat, hiat, que rimen. La pregunta te la llegeixo jo. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '1 rei-na · 2 juntes · 3 diftong  |  1 po-e-ta · 2 separat · 3 hiat', paso: () => 'Català: diftongs, hiat i dièresi' },
                 castu2:  { nombre: 'Castellà: la unitat 2', icono: '💬', instr: "Castellà, per si hi ha control de la unitat 2: la conversa, l'estil directe i l'indirecte. Llegeixes la pregunta i tries la bona. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '«—¿Tienes mi libro? —preguntó Leo.» ➜ Leo preguntó si tenía su libro.', paso: () => 'Castellà: la unitat 2' },
                 angles:  { nombre: 'English', icono: '🇬🇧', instr: "Ara, anglès: el que necessites per escriure sobre tu. Llegeix la frase sencera fluixet, que t'escoltis: si sona rara, no és la bona. I tria. Quan contestes, la sentiràs sencera en anglès: escolta-la bé. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'I ___ 12 years old. ➜ am', paso: () => 'English' },
@@ -2766,7 +2767,7 @@
             // ==========================================
             const DOJO_NOU_DES_DE = '2026-11-13';
             const dojoNou = m => [ENTRENAMENT.id, CONTROL.id].includes(m.id) && hoy() >= DOJO_NOU_DES_DE;
-            const BLOCS_EXAMEN = ['tonica', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'bio', 'socials', 'castella', 'catala', 'tecno', 'tema1'];
+            const BLOCS_EXAMEN = ['tonica', 'sa2', 'taller', 'angles', 'musica', 'castu2', 'catdif', 'bio', 'socials', 'castella', 'catala', 'tecno', 'tema1'];
 
             // Preguntes de triar amb memòria pròpia (com la bio): les que falla tornen al final del bloc i l'endemà surten primer.
             // Es guarda la pregunta sencera, perquè les de mates es fan cada dia de nou.
@@ -3472,6 +3473,110 @@
             const musicaPendent = m => dojoNou(m) && hoy() >= MUSICA_DES_DE && hoy() <= MUSICA_FINS && !leerTria('musica').pausa && itemsMusica().length > 0;
             const conMusica = m => ({ ...m, bloques: [...m.bloques, { tipo: 'musica' }] });
 
+            // ---------- TECNO · examen del dijous 17/12 («tot el que hem après»: el taller i el procés tecnològic) ----------
+            // Papà (7/12): «lo de tecno ya lo puedes meter en el dojo». El mateix que el vídeo de repàs, tot del material de la profe:
+            // «01. Normes de seguretat i higiene», el Full 01 (senyals), «03. Eines», el Full 02 (mesures) i «El procés tecnològic».
+            // El Chromebook no hi és: va tenir examen el 29/10. Del Full 02 va fallar on no hi ha coma per moure (5 cm → 5; 150 mm → 1,50).
+            // De triar, amb la pregunta en veu; les que falla tornen al final i l'endemà surten primer. Fins a la vigília (dc. 16/12).
+            const TALLER_DES_DE = '2026-12-07', TALLER_FINS = '2026-12-16';
+            const TA_NORMES = "Les normes del taller: taula neta i ordenada (neteja amb els estris adequats, mai amb la mà ni bufant) · aprèn a fer servir l'eina abans · ulleres i guants · ni menjar ni beure · ni córrer ni jugar · cabell recollit, res que s'enganxi · no malgastis material · cada eina al seu lloc · comunica qualsevol incidència o dubte.";
+            const TA_SENYALS = "Quatre tipus de senyals. OBLIGACIÓ: rodó i blau, figura blanca (protecció dels ulls, del cap…). PERILL: triangle groc amb la vora negra (inflamables, tòxics…). AUXILI: quadrat o rectangle, verd o vermell (extintor, sortida, primers auxilis…). PROHIBICIÓ: rodó, vora vermella i ratlla, fons blanc (prohibit fumar…).";
+            const TA_EINES = "Les eines, pel que fan. PERCUSSIÓ: colpegen (martell). TALL: tallen amb una fulla (tisores, serra, xerrac). ABRASIÓ: freguen per polir (llima, raspa, paper de vidre). PERFORACIÓ: fan forats (trepant, broca, barrina, punxó). AGAFAR: alicates, tenalles. PASSIVES: aguanten la peça (cargol de banc, mordassa, sargent). CARGOLAR: tornavís i claus. MESURAR: regle, escaire, peu de rei, compàs, nivell. SOLDAR O ADHERIR: soldador, bufador, pistola termoencoladora.";
+            const TA_UNIO = "Elements d'unió: el cargol i la femella es cargolen; la volandera fa que el cap del cargol no passi pel forat; el rebló uneix per sempre (només es treu trencant-lo); el clau es clava amb el martell.";
+            const TA_CM_MM = "1 cm = 10 mm. De cm a mm, × 10: 5 cm = 50 mm, 7,5 cm = 75 mm. De mm a cm, ÷ 10: 150 mm = 15 cm, 12 mm = 1,2 cm, 5 mm = 0,5 cm. Si no hi ha coma, el número es fa 10 vegades més gran o més petit: no es queda igual.";
+            const TA_FASES = "Cinc fases: 1 identificació del problema · 2 recerca i tria de la millor solució · 3 avantprojecte (croquis, plànols, materials, cost) · 4 construcció del prototipus (el primer objecte) · 5 avaluació. Al final, la memòria.";
+            const TALLER_PREGUNTES = [
+                // 1 · les normes del taller
+                [1, 'Com es neteja la taula de treball?', 'Amb els estris adequats', ['Bufant', 'Amb la mà'], TA_NORMES],
+                [1, 'Quan treballes amb materials i eines, què et poses?', 'Ulleres de seguretat i guants', ['Una gorra', 'Res, si vas amb compte'], TA_NORMES],
+                [1, 'Es pot menjar o beure al taller?', 'No', ['Sí, si la taula està neta', 'Només aigua'], TA_NORMES],
+                [1, 'Es pot córrer o jugar al taller?', 'No: pots posar en perill els companys', ['Sí, si no hi ha eines a la taula', 'Només quan acabes'], TA_NORMES],
+                [1, 'Per evitar que se t\'enganxi res, què fas?', 'Em recullo el cabell i no porto res que es pugui enganxar', ['Treballo més a poc a poc', 'Em poso el davantal'], TA_NORMES],
+                [1, 'Aprofitar el material vol dir…', 'Fer-ne servir només el que cal (no malgastar la cola)', ['Agafar-ne molt, per si de cas', 'Llençar el que sobra'], TA_NORMES],
+                [1, 'Quan acabes, què fas amb les eines?', 'Poso cada eina al seu lloc', ['Les deixo a la taula', 'Les poso totes juntes en una caixa'], TA_NORMES],
+                [1, 'Una eina està espatllada. Què fas?', 'Ho dic al professor', ['La faig servir igualment', 'La llenço'], TA_NORMES],
+                [1, 'Abans de fer servir una eina, què has de saber?', "Com s'utilitza i les seves mesures de seguretat", ['Quant costa', 'Qui la va fer servir abans'], TA_NORMES],
+                [1, 'Es pot entrar al taller sense el professor?', 'No', ['Sí, si ja saps què has de fer', 'Només per agafar material'], 'Sense el professor no s\'entra, i sense permís no es toca cap eina, màquina ni material.'],
+                [1, 'Amb una eina que talla o punxa, on no poses mai cap part del cos?', 'Davant de l\'eina, en la seva direcció', ['Al costat', 'Darrere de l\'eina'], 'Amb una eina que talla o punxa, mai cap part del cos en la seva direcció. I concentra\'t en el que fas.'],
+                [1, 'Abans de sortir del taller, què es fa?', "S'escombra, s'endreça i es pugen les cadires", ['Es deixa tot per a la classe següent', 'Només es renten les mans'], 'Abans de sortir: escombrar, netejar, endreçar i pujar les cadires sobre la taula.'],
+                // 2 · els senyals
+                [2, 'Un senyal rodó, amb el fons blau i la figura blanca, és de…', 'Obligació', ['Prohibició', 'Perill', 'Auxili'], TA_SENYALS],
+                [2, 'Un senyal triangular, groc i amb la vora negra, és de…', 'Perill', ['Obligació', 'Prohibició', 'Auxili'], TA_SENYALS],
+                [2, 'Un senyal quadrat, verd o vermell, amb la figura blanca, és d\'…', 'Auxili', ['Obligació', 'Perill', 'Prohibició'], TA_SENYALS],
+                [2, 'Un senyal rodó, amb la vora vermella, una ratlla i el fons blanc, és de…', 'Prohibició', ['Obligació', 'Perill', 'Auxili'], TA_SENYALS],
+                [2, 'Quants tipus de senyals hi ha?', '4: obligació, perill, auxili i prohibició', ['2: permès i prohibit', '3: blau, groc i vermell'], TA_SENYALS],
+                [2, 'Quina forma i quin color té un senyal d\'obligació?', 'Rodó i blau', ['Triangle i groc', 'Quadrat i verd'], TA_SENYALS],
+                [2, 'Quina forma i quin color té un senyal de perill?', 'Triangle groc, amb la vora negra', ['Rodó i blau', 'Quadrat i vermell'], TA_SENYALS],
+                [2, '«Protecció obligatòria dels ulls» és un senyal de…', 'Obligació', ['Perill', 'Prohibició', 'Auxili'], TA_SENYALS],
+                [2, '«Protecció obligatòria del cap» és un senyal de…', 'Obligació', ['Perill', 'Prohibició', 'Auxili'], TA_SENYALS],
+                [2, '«Materials inflamables» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
+                [2, '«Materials tòxics» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
+                [2, '«Materials explosius» és un senyal de…', 'Perill', ['Prohibició', 'Obligació', 'Auxili'], TA_SENYALS],
+                [2, 'El senyal de l\'extintor és d\'…', 'Auxili', ['Perill', 'Obligació', 'Prohibició'], TA_SENYALS],
+                [2, 'El senyal de «primers auxilis» és d\'…', 'Auxili', ['Perill', 'Obligació', 'Prohibició'], TA_SENYALS],
+                [2, 'El senyal de «direcció de sortida» és d\'…', 'Auxili', ['Obligació', 'Perill', 'Prohibició'], TA_SENYALS],
+                [2, '«Prohibit fumar» és un senyal de…', 'Prohibició', ['Perill', 'Obligació', 'Auxili'], TA_SENYALS],
+                [2, '«Aigua no potable» és un senyal de…', 'Prohibició', ['Perill', 'Auxili', 'Obligació'], TA_SENYALS],
+                [2, '«Prohibit encendre foc» és un senyal de…', 'Prohibició', ['Perill', 'Auxili', 'Obligació'], TA_SENYALS],
+                // 3 · les eines
+                [3, 'El martell és una eina de…', 'Percussió', ['Tall', 'Perforació'], TA_EINES],
+                [3, 'Les tisores i la serra d\'arquet són eines de…', 'Tall', ['Percussió', 'Abrasió'], TA_EINES],
+                [3, 'La llima i el paper de vidre són eines d\'…', 'Abrasió (fricció)', ['Tall', 'Cargolar'], TA_EINES],
+                [3, 'El trepant i la broca són eines de…', 'Perforació', ['Percussió', 'Abrasió'], TA_EINES],
+                [3, 'El tornavís i la clau anglesa són eines de…', 'Cargolar', ['Agafar', 'Tall'], TA_EINES],
+                [3, 'Les alicates universals i les tenalles són eines d\'…', 'Agafar o retenir', ['Cargolar', 'Tall'], TA_EINES],
+                [3, 'El cargol de banc i el sargent són eines…', 'Passives: aguanten la peça mentre treballes', ['De percussió', 'De soldar'], TA_EINES],
+                [3, 'El regle, l\'escaire i el peu de rei són eines de…', 'Mesurar, traçar i marcar', ['Tall', 'Abrasió'], TA_EINES],
+                [3, 'La pistola termoencoladora i el soldador són eines de…', 'Soldar o adherir', ['Perforació', 'Percussió'], TA_EINES],
+                [3, 'Quina eina mira si una superfície és horitzontal?', 'El nivell', ['L\'escaire', 'El compàs'], "El nivell: horitzontal. L'escaire: angles rectes. El peu de rei: distàncies molt curtes, amb molta precisió."],
+                [3, 'Quina eina serveix per als angles rectes?', 'L\'escaire', ['El nivell', 'El compàs'], "L'escaire: angles rectes. El nivell: horitzontal. El peu de rei: distàncies molt curtes, amb molta precisió."],
+                [3, 'Quina eina mesura distàncies molt curtes amb molta precisió?', 'El peu de rei', ['La cinta mètrica', 'El nivell'], "El peu de rei: distàncies molt curtes, amb molta precisió. El nivell: horitzontal. L'escaire: angles rectes."],
+                [3, 'Per a què serveix el punxó?', 'Per marcar on farem el forat amb el trepant', ['Per tallar la fusta', 'Per cargolar'], 'El punxó és de perforació: marca on després farem el forat amb el trepant.'],
+                [3, 'Quina clau té l\'obertura ajustable?', 'La clau anglesa', ['La clau fixa', 'La clau Allen'], 'La clau anglesa s\'ajusta a la mida de la femella. La clau fixa té una sola mida.'],
+                [3, 'La pistola termoencoladora enganxa amb…', 'Cola calenta', ['Estany', 'Claus'], 'La pistola termoencoladora: cola calenta. El soldador elèctric: estany.'],
+                [3, 'El soldador elèctric uneix les peces amb…', 'Estany', ['Cola calenta', 'Cargols'], 'El soldador elèctric: estany. La pistola termoencoladora: cola calenta.'],
+                [3, 'La volandera serveix perquè…', 'El cap del cargol no passi pel forat', ['El cargol entri més ràpid', 'La peça no pesi tant'], TA_UNIO],
+                [3, 'Quin element d\'unió no es pot treure sense trencar-lo?', 'El rebló', ['El cargol', 'La femella'], TA_UNIO],
+                [3, 'Quins són elements de protecció?', 'Guants, ulleres, davantal, protectors auditius i mascareta', ['Martell, serra i llima', 'Cargol, femella i volandera'], 'Elements de protecció, per treballar segur: guants, ulleres de protecció, davantal, protectors auditius i mascareta.'],
+                // 4 · les mesures (Full 02)
+                [4, '1 cm són…', '10 mm', ['100 mm', '1 mm'], TA_CM_MM],
+                [4, '5 cm són…', '50 mm', ['5 mm', '0,5 mm'], TA_CM_MM],
+                [4, '10 cm són…', '100 mm', ['10 mm', '1.000 mm'], TA_CM_MM],
+                [4, '7,5 cm són…', '75 mm', ['7,5 mm', '750 mm'], TA_CM_MM],
+                [4, '150 mm són…', '15 cm', ['1,50 cm', '150 cm'], TA_CM_MM],
+                [4, '12 mm són…', '1,2 cm', ['12 cm', '120 cm'], TA_CM_MM],
+                [4, '5 mm són…', '0,5 cm', ['5 cm', '50 cm'], TA_CM_MM],
+                [4, 'Per passar de centímetres a mil·límetres, què fas?', 'Multiplico per 10', ['Divideixo entre 10', 'No canvia res'], TA_CM_MM],
+                [4, 'Per passar de mil·límetres a centímetres, què fas?', 'Divideixo entre 10', ['Multiplico per 10', 'No canvia res'], TA_CM_MM],
+                [4, 'Què és més llarg, 75 cm o 75 mm?', '75 cm', ['75 mm', 'Són iguals'], 'Primer, la mateixa unitat: 75 cm = 750 mm, molt més que 75 mm.'],
+                // 5 · el procés tecnològic
+                [5, 'Quantes fases té el procés tecnològic?', '5', ['3', '10'], TA_FASES],
+                [5, 'La primera fase del procés tecnològic és…', 'Identificació del problema', ['Construcció del prototipus', 'Avaluació'], TA_FASES],
+                [5, 'La segona fase és…', 'Recerca i tria de la millor solució', ['Avantprojecte', 'Avaluació'], TA_FASES],
+                [5, 'La tercera fase és…', 'Avantprojecte', ['Identificació del problema', 'Avaluació'], TA_FASES],
+                [5, 'La quarta fase és…', 'Construcció del prototipus', ['Avantprojecte', 'Identificació del problema'], TA_FASES],
+                [5, 'L\'última fase és…', 'Avaluació', ['Avantprojecte', 'Construcció del prototipus'], TA_FASES],
+                [5, 'Què va abans, l\'avantprojecte o el prototipus?', 'L\'avantprojecte', ['El prototipus'], 'Primer l\'avantprojecte (el disseny, en paper) i després el prototipus, que es construeix seguint l\'avantprojecte.'],
+                [5, 'Què és el prototipus?', 'El primer objecte que es construeix, per comprovar que tot està bé', ['El dibuix de l\'objecte', 'La llista de materials'], TA_FASES],
+                [5, 'A l\'avantprojecte, què es fa?', 'Croquis i plànols, els materials, com es construirà i el cost', ['Construir l\'objecte', 'Comprovar si funciona'], TA_FASES],
+                [5, 'A l\'avaluació, el prototipus no resol el problema. Què es fa?', 'Tornar enrere: revisar l\'avantprojecte i refer-lo', ['Llençar-lo i ja està', 'Entregar-lo igualment'], "Si no resol el problema, es torna enrere (es revisa l'avantprojecte o es tria una altra solució), es refà el prototipus i es torna a avaluar."],
+                [5, 'Què és la memòria?', 'Els documents que expliquen tot el procés que s\'ha seguit', ['El primer objecte construït', 'La pluja d\'idees'], "La memòria es fa al final: portada, índex, el problema, la solució, els plànols, la construcció, el cost i l'avaluació. Amb ella es pot tornar a construir l'objecte."],
+                [5, 'Quan es fa la memòria?', 'Al final, quan el prototipus ja és la solució', ['Al principi', 'Abans de l\'avantprojecte'], "La memòria es fa al final: portada, índex, el problema, la solució, els plànols, la construcció, el cost i l'avaluació."],
+                [5, 'A la recerca de la millor solució, què es fa?', 'Pluja d\'idees i esbossos, i es tria la que millor compleix les condicions', ['Es construeix el prototipus', 'S\'escriu la memòria'], TA_FASES],
+                [5, 'Una necessitat bàsica (per sobreviure) és…', 'Alimentar-nos', ['Escoltar música', 'Viatjar'], 'Bàsiques: per sobreviure (menjar, protegir-se del fred, de la calor, de la pluja i dels animals). Secundàries: no essencials (viatjar, música, consoles).'],
+                [5, 'Una necessitat secundària (no essencial) és…', 'Jugar a la consola', ['Protegir-nos del fred', 'Alimentar-nos'], 'Bàsiques: per sobreviure (menjar, protegir-se del fred, de la calor, de la pluja i dels animals). Secundàries: no essencials (viatjar, música, consoles).'],
+                [5, 'Qui fabrica eines?', 'Només els humans', ['Els humans i els ximpanzés', 'Tots els animals'], 'Alguns animals UTILITZEN eines (pedres, branquetes), però només els humans les FABRIQUEM.']
+            ];
+            // 12 al dia: 2 de normes, 3 de senyals, 3 d'eines, 2 de mesures, 2 del procés (les fallades d'ahir, primer)
+            const TALLER_PER_DIA = [2, 3, 3, 2, 2];
+            const itemsTaller = () => {
+                if (leerTria('taller').fet === hoy()) return itemsTria('taller', [], 0);
+                const noves = [1, 2, 3, 4, 5].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1]));
+                return itemsTria('taller', shuffle(noves).map(fitxaTria), 12);
+            };
+            const tallerPendent = m => dojoNou(m) && hoy() >= TALLER_DES_DE && hoy() <= TALLER_FINS && !leerTria('taller').pausa && itemsTaller().length > 0;
+            const conTaller = m => ({ ...m, bloques: [...m.bloques, { tipo: 'taller' }] });
+
             // ---------- CASTELLÀ · control de la U2 (agenda: dilluns 23/11; papà, 17/11: no està clar si es fa, per si de cas) ----------
             // La conversa, l'estil directe i l'indirecte (dossier 2, pàgs. 6-7; les fulles de classe del 2/11; la prova del 16/11).
             // El 2/11 va fer bé el directe i l'indirecte, però barreja el present i el passat a l'indirecte («dice que necesita» / «dijo que eran»).
@@ -3580,11 +3685,11 @@
                 .filter((f, i, totes) => totes.findIndex(g => g.preg === f.preg) === i);
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
             const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
-            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif'];
+            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller'];
             // Papà (24/11): als tests de triar no arriba a llegir la pregunta i endevina; oral, amb ell, les sap.
             // Des del 24/11 la pregunta sona sola, les respostes es poden tocar quan acaba i «Torna-la a escoltar» la repeteix.
             // Cada bloc nou de triar en català s'afegeix aquí (i les preguntes, a __textosVeu).
-            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif'];
+            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif', 'taller'];
             // 28/11 (papà: «sí»): fins a l'examen d'anglès (dl. 30/11, 8:00) la pregunta d'anglès també sona; després, com abans
             // (la llegeix ella fluixet i, en contestar, sent la frase sencera).
             const ANGLES_LLEGIR = ['2026-11-28', '2026-11-30']; // l'examen va passar al dt. 1/12
@@ -4610,7 +4715,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-05b';
+            const VERSIO_APP = '2026-12-07';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4776,7 +4881,8 @@
             window.__anotarTria = (clau, it, ok) => anotarTria(clau, it, ok);
             window.__itemsCastu2 = () => itemsCastu2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona }));
             window.__itemsCatdif = () => itemsCatdif().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
-            window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES });
+            window.__itemsTaller = () => itemsTaller().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
+            window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES, taller: TALLER_PREGUNTES });
             window.__anglesPreguntes = () => ANGLES_PREGUNTES;
             window.__anglesCopies = () => ANGLES_PREGUNTES.map(p => fraseCopiaAngles({ veu: veuAngles(p[5]) }));
             window.__itemsSocials = () => itemsSocials().map(x => ({ bloc: x.bloc, preg: x.preg, ...(x.previa ? { previa: true } : {}) }));
@@ -4786,7 +4892,7 @@
             window.__parensActual = () => item && item.tipo === 'parens' ? { n: item.idx, modo: item.modo, esperado: item.esperado, format: item.format || null, opcions: item.opcions || null } : null;
             window.__xifraActual = () => item && ['xifra', 'sentir'].includes(item.tipo) ? { esperado: item.esperado, opcions: item.opcions.map(o => o.codi), n: item.n } : null;
 
-            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null } : null;
+            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null } : null;
             window.__textosVeu = () => {
                 const t = new Set(Object.values(TIPOS).filter(x => x.instr).map(x => x.voz || x.instr));
                 ROMANS_ESCALA.forEach(e => t.add(e.veu));
@@ -4863,6 +4969,11 @@
                 [...SA2_FACTORS, ...SA2_FACT_NOMBRE].forEach(([preg]) => t.add(preg));
                 [...SA2_MCD_TOTES(), ...SA2_MCM_TOTES()].forEach(x => t.add(x.veu));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
+                // Des del 7/12, Tecno (el taller): les preguntes en veu i la missió amb Tecno després de les mates
+                TALLER_PREGUNTES.forEach(x => t.add(x[1]));
+                for (const aS of [conSa2, m => m]) for (const aA of [conAngles, m => m]) for (const aF of [m => m, conFrases])
+                    for (const aP of [m => m, conParaules]) for (const aL of [m => m, conLab]) for (const M of [ENTRENAMENT, CONTROL])
+                        t.add(fraseMision(aL(aP(aF(aA(conTaller(aS({ ...M, bloques: [] }))))))));
                 CD_PARAULES.forEach(([w]) => { t.add(`«${w}»: diftong o hiat?`); t.add(`«${w}»: digues-la a cops. Les vocals, juntes o separades?`); });
                 for (const aS of [conSa2, m => m]) for (const aT of [conTonica, m => m]) for (const aB of [conBio, m => m])
                     for (const aA of [conAngles, m => m]) for (const aL of [m => m, conLab]) for (const aP of [m => m, conParaules])
@@ -5118,6 +5229,8 @@
             const missioDelDia = m => {
                 let t = dojoNou(m) ? { ...m, bloques: [] } : tema1Pendent(m) ? conTema1(m) : m;
                 if (sa2Pendent(m)) t = conSa2(t);
+                // 7/12 (papà): Tecno (examen dj. 17/12), just després de les mates
+                if (tallerPendent(m)) t = conTaller(t);
                 if (castu2Pendent(m)) t = conCastu2(t);
                 if (castellaPendent(m)) t = conCastella(t);
                 if (catalaPendent(m)) t = conCatala(t);
@@ -5475,6 +5588,8 @@
                     sesion.fijos = itemsAngles();
                 } else if (b.tipo === 'musica') {
                     sesion.fijos = itemsMusica();
+                } else if (b.tipo === 'taller') {
+                    sesion.fijos = itemsTaller();
                 } else if (b.tipo === 'castu2') {
                     sesion.fijos = itemsCastu2();
                 } else if (b.tipo === 'catdif') {
@@ -5958,7 +6073,7 @@
                 teclas = [];
                 oralRespuesta = null;
 
-                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica', 'parens'].includes(item.tipo);
+                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica', 'parens'].includes(item.tipo);
                 const ambOpcions = ambPreg && !!item.opcions;
                 const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2'].includes(item.tipo) && !ambOpcions) ||
                     (item.tipo === 'parens' && !!item.maxXifres);
@@ -5984,7 +6099,7 @@
                     hablar(PAS10_DITS);
                 }
                 opCardEl.classList.toggle('op-tema1-clau', item.modo === 'concepte');
-                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo) && !item.html);
+                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) && !item.html);
                 opCardEl.classList.toggle('op-cast-dibuix', ['castella', 'tecno'].includes(item.tipo) && !!item.html);
                 document.getElementById('tema1-panel').hidden = !ambOpcions;
                 document.getElementById('tema1-opcions').classList.toggle('sil', item.tipo === 'tonica');
@@ -6030,7 +6145,7 @@
                 keypad.style.display = numerico ? 'grid' : 'none';
                 vfBotones.hidden = item.tipo !== 'vf';
                 oralPanel.hidden = item.tipo !== 'oral';
-                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica', 'parens', 'frases'].includes(item.tipo);
+                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica', 'parens', 'frases'].includes(item.tipo);
                 if (item.tipo === 'paraules') pintarParaula();
                 if (item.tipo === 'lab') pintarLab();
                 document.getElementById('btn-pista').hidden = item.ayuda !== 'pista';
@@ -6285,7 +6400,7 @@
                 const el = document.getElementById('correction-pista');
                 let txt = '';
                 if (item.tipo === 'pas10' && item.clase === 'nou') txt = trucPas10(item);
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo)) txt = item.explica;
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) txt = item.explica;
                 if (item.objetivo) { txt = `Truc: ${fetSetmana().pista}`; hablar(fetSetmana().diccio); }
                 if (item.dificil) { txt = `Truc: ${dificilDe(item).pista}`; hablar(dificilDe(item).diccio); }
                 if (item.contraste) {
@@ -6315,7 +6430,7 @@
             // Tema 1 y castellano, elegir: si no es la buena, la solución explicada (como en las demás, se para en la primera que falla)
             function responderTema1(opcio) {
                 if (item && item.tipo === 'parens') return responderParens(opcio);
-                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo) || !item.opcions) return;
+                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) || !item.opcions) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 const ok = opcio === item.esperado;
@@ -6741,7 +6856,7 @@
                 if (item && item.tipo === 'frases') return evaluarFrase(null);
                 if (item && item.tipo === 'lab') return evaluarLab(null);
                 if (item && item.tipo === 'parens') return responderParens(null);
-                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo)) return;
+                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 if (item.tipo === 'catala' && item.intent === 1) return catalaAlFull(null, ms);
@@ -6755,7 +6870,7 @@
                     hablar(CATALA_VEU_PAPA);
                     return;
                 }
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'tonica'].includes(item.tipo)) {
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) {
                     registrar(item, null, false, ms, { no_lo_se: true, modo: item.modo, ...(item.nivell !== undefined ? { nivell: item.nivell, pas: item.pas } : {}) });
                     if (item.tipo === 'tema1' && item.modo === 'roma') anotarRoma(item.fix, false);
                     if (item.tipo === 'socials') { anotarSocials(item, false); tornaSocials(item); }

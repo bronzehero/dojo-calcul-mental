@@ -1218,3 +1218,46 @@ test.describe('Des del 5/12: l\'anglès en un sol punt', () => {
         await expect(page.locator('#intro-icono')).toHaveText('🇬🇧');
     });
 });
+
+
+// 7/12 (papà): Tecno al Dojo fins a l'examen del dj. 17/12 (el taller i el procés tecnològic, com el vídeo)
+test.describe('Del 7 al 16/12: Tecno, el taller', () => {
+    const AMB = { ...TOTS, taller: true, frases: true };
+    test('surt just després de les mates, del 7 al 16/12; el 6 i el 17, no', async ({ page }) => {
+        for (const [dia, hi] of [['2026-12-06', false], ['2026-12-07', true], ['2026-12-16', true], ['2026-12-17', false]]) {
+            await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
+            await preparar(page, dia, AMB);
+            await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+            const p = await pasos(page);
+            expect(p.some(x => x.includes('Tecno: el taller')), dia).toBe(hi);
+            if (hi) expect(p.findIndex(x => x.includes('Tecno: el taller')), dia).toBe(p.findIndex(x => x.includes('Múltiples')) + 1);
+        }
+    });
+    test('12 al dia (2 normes, 3 senyals, 3 eines, 2 mesures, 2 procés), opcions diferents i totes amb veu', async ({ page }) => {
+        await preparar(page, '2026-12-07', AMB);
+        const it = await page.evaluate(() => window.__itemsTaller());
+        expect(it.map(x => x.bloc).sort()).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]);
+        const totes = (await page.evaluate(() => window.__preguntesTria())).taller;
+        expect(totes.length).toBeGreaterThan(60);
+        expect(new Set(totes.map(p => p[1])).size).toBe(totes.length);
+        const textos = await page.evaluate(() => window.__textosVeu());
+        for (const p of totes) {
+            expect(new Set([p[2], ...p[3]]).size, p[1]).toBe(1 + p[3].length);
+            expect(textos, p[1]).toContain(p[1]);
+            expect(p[4], p[1]).toBeTruthy();
+        }
+        // El que va fallar al Full 02: on no hi ha coma per moure
+        expect(totes.find(p => p[1] === '150 mm són…')[2]).toBe('15 cm');
+        expect(totes.find(p => p[1] === '5 cm són…')[2]).toBe('50 mm');
+    });
+    test('la pregunta sona i les respostes s\'obren quan acaba', async ({ page }) => {
+        await preparar(page, '2026-12-07', { taller: true });
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toContainText('Tecno');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().veuPreg)).toBeTruthy();
+        const a = await page.evaluate(() => window.__tema1Actual());
+        expect(a.veuPreg).toBe(a.texto);
+        await expect(page.locator('#tema1-opcions .tema1-btn').first()).toBeEnabled({ timeout: 12000 });
+    });
+});
