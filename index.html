@@ -1697,6 +1697,7 @@
                 socials: { nombre: 'Socials per a l\'examen', icono: '🌋', instr: "Socials, per a l'examen de dimarts: el relleu. Llegeixes la pregunta i tries la bona entre tres. Si et va bé, digues la resposta en veu alta abans de tocar-la. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'On es nota més un terratrèmol? ➜ A l\'epicentre', paso: () => 'Socials per a l\'examen' },
                 sa2:     { nombre: 'Múltiples i divisors', icono: '🔢', instr: "Mates del tema nou: múltiples i divisors. Cada pregunta es contesta amb una multiplicació de les taules. Llegeixes la pregunta i tries la bona. Si et va bé, digues la multiplicació en veu alta abans de tocar. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Quin és divisor de 56? ➜ 7, perquè 7 × 8 = 56', paso: () => 'Múltiples i divisors' },
                 musica:  { nombre: 'Música per a l\'examen', icono: '🎬', instr: "Música i cinema, per a l'examen del divendres 27: els inicis del cinema, les primeres pel·lícules, el vocabulari, les funcions de la música, el Foley, Menken i Newman. Ara la pregunta te la llegeixo jo: escolta-la sencera. Si vols, torna-la a escoltar amb el botó. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Qui va fer la primera sessió de cinema? ➜ Els germans Lumière', paso: () => 'Música per a l\'examen' },
+                clima:   { nombre: 'Socials: els climes', icono: '🌦️', instr: "Socials, els climes de la Terra: el temps i el clima, les tres zones, cada clima amb el seu paisatge i el climograma. Com al vídeo. La pregunta te la llegeixo jo: escolta-la sencera. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'La vegetació del clima tropical és… ➜ La sabana', paso: () => 'Socials: els climes' },
                 taller:  { nombre: 'Tecno: el taller', icono: '🔧', instr: "Tecno, per a l'examen del dijous 17: les normes del taller, els senyals, les eines, les mesures i el procés tecnològic. Com al vídeo. La pregunta te la llegeixo jo: escolta-la sencera. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'El martell és una eina de… ➜ Percussió', paso: () => 'Tecno: el taller' },
                 catdif:  { nombre: 'Català: diftongs, hiat i dièresi', icono: '🗣️', instr: "Català, per a l'examen del Raül. Fes-ho sempre igual, en tres passos. U: digues la paraula fluixet, a cops. Dos: les vocals, han anat juntes o separades? Tres: juntes, diftong; separat, hiat, que rimen. La pregunta te la llegeixo jo. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '1 rei-na · 2 juntes · 3 diftong  |  1 po-e-ta · 2 separat · 3 hiat', paso: () => 'Català: diftongs, hiat i dièresi' },
                 castu2:  { nombre: 'Castellà: la unitat 2', icono: '💬', instr: "Castellà, per si hi ha control de la unitat 2: la conversa, l'estil directe i l'indirecte. Llegeixes la pregunta i tries la bona. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: '«—¿Tienes mi libro? —preguntó Leo.» ➜ Leo preguntó si tenía su libro.', paso: () => 'Castellà: la unitat 2' },
@@ -2769,7 +2770,7 @@
             // ==========================================
             const DOJO_NOU_DES_DE = '2026-11-13';
             const dojoNou = m => [ENTRENAMENT.id, CONTROL.id].includes(m.id) && hoy() >= DOJO_NOU_DES_DE;
-            const BLOCS_EXAMEN = ['tonica', 'sa2', 'taller', 'angles', 'musica', 'castu2', 'catdif', 'bio', 'socials', 'castella', 'catala', 'tecno', 'tema1'];
+            const BLOCS_EXAMEN = ['tonica', 'sa2', 'taller', 'clima', 'angles', 'musica', 'castu2', 'catdif', 'bio', 'socials', 'castella', 'catala', 'tecno', 'tema1'];
 
             // Preguntes de triar amb memòria pròpia (com la bio): les que falla tornen al final del bloc i l'endemà surten primer.
             // Es guarda la pregunta sencera, perquè les de mates es fan cada dia de nou.
@@ -3635,6 +3636,88 @@
             const tallerPendent = m => dojoNou(m) && hoy() >= TALLER_DES_DE && hoy() <= TALLER_FINS && !leerTria('taller').pausa && itemsTaller().length > 0;
             const conTaller = m => ({ ...m, bloques: [...m.bloques, { tipo: 'taller' }] });
 
+            // ---------- SOCIALS · U3 «Mirant el cel. Els climes de la Terra» (examen anunciat, sense data) ----------
+            // Papà (9/12): «vamos a ir preparando cositas ya». Un bloc curt, com el vídeo, tot dels apunts i la presentació de la profe.
+            // Les opcions dolentes són els veïns que es creuen (temps/clima, elements/factors, equatorial/tropical, selva/sabana,
+            // tundra/taigà, caduca/perenne). Quan hi hagi data, s'allarga i CLIMA_FINS passa a ser la vigília.
+            const CLIMA_DES_DE = '2026-12-10', CLIMA_FINS = '2026-12-22';
+            const CL_TEMPS = "TEMPS: com està l'atmosfera en un moment i un lloc (avui plou). Canvia en minuts, hores o dies. CLIMA: el temps mitjà d'una regió durant molts anys. És estable.";
+            const CL_ELEMENTS = "ELEMENTS del clima: temperatura, humitat, pressió, vents i precipitacions. FACTORS climàtics: latitud, altitud i distància del mar.";
+            const CL_ZONES = "Tres zones. CÀLIDS, entre els tròpics: equatorial, tropical, desèrtic. TEMPERATS, quatre estacions: oceànic, mediterrani, continental. FREDS, als pols i a més de 2.500 m: polar i d'alta muntanya.";
+            const CL_CALIDS = "EQUATORIAL: calor i pluja tot l'any → SELVA (jungla). TROPICAL: estació humida i estació seca → SABANA. DESÈRTIC: menys de 250 mm, dia calent i nit freda → dunes, wadis, oasis, nòmades.";
+            const CL_TEMPERATS = "OCEÀNIC: pluja suau tot l'any, temperatures suaus → boscos de fulla CADUCA (roures, faigs) i prats. MEDITERRANI: estiu calorós i sec, hivern suau, pluja a la tardor → fulla PERENNE (pins, alzines), màquia i garriga. CONTINENTAL: lluny del mar, hiverns molt freds i estius calorosos → TAIGÀ i ESTEPA.";
+            const CL_FREDS = "POLAR: sota zero (fins a −40 °C), neu, desert fred → TUNDRA (molsa i líquens, sense arbres); esquimals i lapons. ALTA MUNTANYA: més de 2.500 m, fred per l'altitud, molta pluja i neu, vegetació en estatges; ramaderia, energia i turisme.";
+            const CL_GRAFIC = "Climograma: la LÍNIA VERMELLA és la temperatura; les BARRES BLAVES, les precipitacions. A baix, els 12 mesos. Amplitud tèrmica = màxima − mínima. El mes més plujós és la barra més alta.";
+            const CLIMA_PREGUNTES = [
+                // 1 · temps i clima, elements i factors, les zones
+                [1, 'Avui plou a Sabadell. Això és…', 'El temps', ['El clima'], CL_TEMPS],
+                [1, "El temps mitjà d'una regió durant molts anys és…", 'El clima', ['El temps'], CL_TEMPS],
+                [1, 'Què canvia en minuts, hores o dies?', 'El temps', ['El clima'], CL_TEMPS],
+                [1, 'La temperatura, la humitat, la pressió, els vents i les precipitacions són…', 'Els elements del clima', ['Els factors climàtics', 'Les zones climàtiques'], CL_ELEMENTS],
+                [1, "La latitud, l'altitud i la distància del mar són…", 'Els factors climàtics', ['Els elements del clima', 'Les zones climàtiques'], CL_ELEMENTS],
+                [1, 'Medi natural + acció humana =', 'Paisatge', ['Clima', 'Atmosfera'], "El medi natural és el relleu, els sòls, el clima, la vegetació i la fauna. Si hi afegim el que hi fan les persones, és el PAISATGE."],
+                [1, "L'atmosfera és…", 'La capa de gas que envolta la Terra', ['El temps d\'un dia', 'La pluja d\'un any'], "L'atmosfera és la capa de gas que envolta la Terra: filtra el sol, manté la temperatura i hi circula el vapor d'aigua."],
+                [1, 'En quantes zones es divideix la Terra per la temperatura?', '3: càlida, temperada i freda', ['2: freda i calenta', '4: primavera, estiu, tardor, hivern'], CL_ZONES],
+                [1, 'On és la zona càlida?', 'Entre els dos tròpics', ['Als pols', 'A les muntanyes'], CL_ZONES],
+                [1, 'Quins són els climes càlids?', 'Equatorial, tropical i desèrtic', ['Oceànic, mediterrani i continental', "Polar i d'alta muntanya"], CL_ZONES],
+                [1, 'Quins són els climes temperats?', 'Oceànic, mediterrani i continental', ['Equatorial, tropical i desèrtic', "Polar i d'alta muntanya"], CL_ZONES],
+                [1, 'Quins són els climes freds?', "Polar i d'alta muntanya", ['Oceànic i continental', 'Tropical i desèrtic'], CL_ZONES],
+                // 2 · els climes càlids
+                [2, "Calor i molta pluja tot l'any, gairebé cada dia. Quin clima és?", 'Equatorial', ['Tropical', 'Desèrtic'], CL_CALIDS],
+                [2, 'Calor tot l\'any, amb una estació humida i una de seca. Quin clima és?', 'Tropical', ['Equatorial', 'Mediterrani'], CL_CALIDS],
+                [2, 'Plou menys de 250 mm l\'any, i el dia és calent i la nit freda. Quin clima és?', 'Desèrtic', ['Tropical', 'Polar'], CL_CALIDS],
+                [2, 'La vegetació del clima equatorial és…', 'La selva', ['La sabana', 'La taigà'], CL_CALIDS],
+                [2, 'La vegetació típica del clima tropical és…', 'La sabana', ['La selva', 'La tundra'], CL_CALIDS],
+                [2, 'La sabana és…', 'Herba i arbustos, amb pocs arbres', ['Un bosc molt espès i humit', 'Un bosc de coníferes'], CL_CALIDS],
+                [2, 'On hi ha més diversitat d\'éssers vius del planeta?', 'A la selva', ['A la sabana', 'Al desert'], CL_CALIDS],
+                [2, 'On és el clima equatorial?', "A l'Amazones, al Congo i al sud-est d'Àsia", ['Al voltant del Mediterrani', "A l'interior d'Europa i d'Àsia"], CL_CALIDS],
+                [2, 'Un wadi és…', 'Un riu sec que només porta aigua quan plou', ['Un pou al desert', 'Un poble del desert'], CL_CALIDS],
+                [2, 'Un oasi és…', 'Un lloc del desert amb aigua de sota terra', ['Un riu sec', 'Una duna molt alta'], CL_CALIDS],
+                [2, 'Els pastors nòmades del desert van amb…', 'Cabres i camells', ['Rens', 'Vaques'], CL_CALIDS],
+                [2, 'A la sabana hi viuen…', 'Elefants, zebres, gaseles i lleons', ['Óssos i rens', 'Cérvols i esquirols'], CL_CALIDS],
+                // 3 · els climes temperats
+                [3, 'Els climes temperats tenen…', 'Quatre estacions', ['Una estació humida i una de seca', "Sempre la mateixa temperatura"], CL_TEMPERATS],
+                [3, 'Pluja suau tot l\'any i temperatures suaus, a prop de l\'oceà. Quin clima és?', 'Oceànic', ['Mediterrani', 'Continental'], CL_TEMPERATS],
+                [3, 'Estiu calorós i sec, hivern suau i pluja a la tardor. Quin clima és?', 'Mediterrani', ['Oceànic', 'Tropical'], CL_TEMPERATS],
+                [3, 'Lluny del mar: hiverns molt freds i estius molt calorosos. Quin clima és?', 'Continental', ['Oceànic', 'Polar'], CL_TEMPERATS],
+                [3, 'Quin és el nostre clima, a Sabadell?', 'Mediterrani', ['Oceànic', 'Continental'], CL_TEMPERATS],
+                [3, 'Els boscos de fulla caduca (roures, castanyers, faigs) són del clima…', 'Oceànic', ['Mediterrani', 'Equatorial'], CL_TEMPERATS],
+                [3, 'Fulla caduca vol dir que…', 'Perd les fulles quan arriba el fred', ['No perd mai les fulles', 'Té les fulles petites i dures'], CL_TEMPERATS],
+                [3, 'Els pins i les alzines, que no perden les fulles, són del clima…', 'Mediterrani', ['Oceànic', 'Polar'], CL_TEMPERATS],
+                [3, 'La màquia i la garriga són del clima…', 'Mediterrani', ['Continental', 'Tropical'], CL_TEMPERATS],
+                [3, 'La taigà és…', 'Un bosc de coníferes (pins i avets)', ['Molsa i líquens, sense arbres', 'Herba i arbustos'], CL_TEMPERATS],
+                [3, 'La taigà i l\'estepa són del clima…', 'Continental', ['Mediterrani', 'Polar'], CL_TEMPERATS],
+                [3, 'L\'estepa o praderia és…', "Grans planes d'herba", ['Un bosc de coníferes', 'Un desert de sorra'], CL_TEMPERATS],
+                [3, 'Al secà mediterrani es conreen…', 'Cereals, vinya i olivera', ['Cacau i cafè', 'Arròs i te'], CL_TEMPERATS],
+                // 4 · els climes freds
+                [4, 'Molt fred, sota zero, i el poc que cau és neu. Quin clima és?', 'Polar', ["D'alta muntanya", 'Continental'], CL_FREDS],
+                [4, 'Per què els deserts polars es diuen deserts freds?', 'Perquè gairebé no hi plou', ['Perquè hi ha dunes', 'Perquè no hi viu ningú'], CL_FREDS],
+                [4, 'La tundra és…', 'Molsa, líquens i flors petites, sense arbres', ['Un bosc de coníferes', 'Herba i arbustos amb pocs arbres'], CL_FREDS],
+                [4, 'La tundra és del clima…', 'Polar', ['Continental', 'Desèrtic'], CL_FREDS],
+                [4, 'Qui viu a les zones polars?', 'Esquimals i lapons', ['Pastors nòmades amb camells', 'Massais'], CL_FREDS],
+                [4, "El clima d'alta muntanya és a partir de…", '2.500 metres', ['500 metres', '10.000 metres'], CL_FREDS],
+                [4, 'A l\'alta muntanya, la vegetació està en pisos, que es diuen…', 'Estatges', ['Estepes', 'Oasis'], CL_FREDS],
+                [4, 'A l\'alta muntanya, per què fa fred?', "Per l'altitud", ['Per la latitud', 'Perquè és lluny del mar'], CL_FREDS],
+                // 5 · el climograma
+                [5, 'En un climograma, la línia vermella és…', 'La temperatura', ['Les precipitacions'], CL_GRAFIC],
+                [5, 'En un climograma, les barres blaves són…', 'Les precipitacions (la pluja)', ['La temperatura'], CL_GRAFIC],
+                [5, 'L\'amplitud tèrmica és…', 'La temperatura màxima menys la mínima', ['La pluja de tot l\'any', 'La temperatura del mes més plujós'], CL_GRAFIC],
+                [5, 'El mes més plujós, en un climograma, és…', 'La barra blava més alta', ['El punt més alt de la línia vermella', 'La barra blava més baixa'], CL_GRAFIC],
+                [5, 'Un climograma amb les barres blaves gairebé a zero tot l\'any és d\'un clima…', 'Desèrtic', ['Equatorial', 'Oceànic'], CL_GRAFIC],
+                [5, 'Un climograma amb la línia vermella sota zero gairebé tot l\'any és d\'un clima…', 'Polar', ['Desèrtic', 'Mediterrani'], CL_GRAFIC]
+            ];
+            // 7 al dia: 1 de temps i zones, 2 de càlids, 2 de temperats, 1 de freds, 1 de climograma (les fallades d'ahir, primer)
+            const CLIMA_PER_DIA = [1, 2, 2, 1, 1];
+            const CLIMA_VALIDES = new Set(CLIMA_PREGUNTES.map(p => p[1]));
+            const itemsClima = () => {
+                const val = f => CLIMA_VALIDES.has(f.preg);
+                if (leerTria('clima').fet === hoy()) return itemsTria('clima', [], 0, val);
+                const noves = [1, 2, 3, 4, 5].flatMap(b => shuffle(CLIMA_PREGUNTES.filter(p => p[0] === b)).slice(0, CLIMA_PER_DIA[b - 1]));
+                return itemsTria('clima', shuffle(noves).map(fitxaTria), 7, val);
+            };
+            const climaPendent = m => dojoNou(m) && hoy() >= CLIMA_DES_DE && hoy() <= CLIMA_FINS && !leerTria('clima').pausa && itemsClima().length > 0;
+            const conClima = m => ({ ...m, bloques: [...m.bloques, { tipo: 'clima' }] });
+
             // ---------- CASTELLÀ · control de la U2 (agenda: dilluns 23/11; papà, 17/11: no està clar si es fa, per si de cas) ----------
             // La conversa, l'estil directe i l'indirecte (dossier 2, pàgs. 6-7; les fulles de classe del 2/11; la prova del 16/11).
             // El 2/11 va fer bé el directe i l'indirecte, però barreja el present i el passat a l'indirecte («dice que necesita» / «dijo que eran»).
@@ -3743,11 +3826,11 @@
                 .filter((f, i, totes) => totes.findIndex(g => g.preg === f.preg) === i);
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
             const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
-            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller'];
+            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima'];
             // Papà (24/11): als tests de triar no arriba a llegir la pregunta i endevina; oral, amb ell, les sap.
             // Des del 24/11 la pregunta sona sola, les respostes es poden tocar quan acaba i «Torna-la a escoltar» la repeteix.
             // Cada bloc nou de triar en català s'afegeix aquí (i les preguntes, a __textosVeu).
-            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif', 'taller'];
+            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif', 'taller', 'clima'];
             // 28/11 (papà: «sí»): fins a l'examen d'anglès (dl. 30/11, 8:00) la pregunta d'anglès també sona; després, com abans
             // (la llegeix ella fluixet i, en contestar, sent la frase sencera).
             const ANGLES_LLEGIR = ['2026-11-28', '2026-11-30']; // l'examen va passar al dt. 1/12
@@ -4773,7 +4856,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-07b';
+            const VERSIO_APP = '2026-12-09';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -4939,8 +5022,9 @@
             window.__anotarTria = (clau, it, ok) => anotarTria(clau, it, ok);
             window.__itemsCastu2 = () => itemsCastu2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona }));
             window.__itemsCatdif = () => itemsCatdif().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
+            window.__itemsClima = () => itemsClima().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
             window.__itemsTaller = () => itemsTaller().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, img: x.img, veu: x.veu, explica: x.explica }));
-            window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES, taller: TALLER_PREGUNTES });
+            window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES, taller: TALLER_PREGUNTES, clima: CLIMA_PREGUNTES });
             window.__anglesPreguntes = () => ANGLES_PREGUNTES;
             window.__anglesCopies = () => ANGLES_PREGUNTES.map(p => fraseCopiaAngles({ veu: veuAngles(p[5]) }));
             window.__itemsSocials = () => itemsSocials().map(x => ({ bloc: x.bloc, preg: x.preg, ...(x.previa ? { previa: true } : {}) }));
@@ -4950,7 +5034,7 @@
             window.__parensActual = () => item && item.tipo === 'parens' ? { n: item.idx, modo: item.modo, esperado: item.esperado, format: item.format || null, opcions: item.opcions || null } : null;
             window.__xifraActual = () => item && ['xifra', 'sentir'].includes(item.tipo) ? { esperado: item.esperado, opcions: item.opcions.map(o => o.codi), n: item.n } : null;
 
-            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null, img: (item.fix && item.fix.img) || null } : null;
+            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null, img: (item.fix && item.fix.img) || null } : null;
             window.__textosVeu = () => {
                 const t = new Set(Object.values(TIPOS).filter(x => x.instr).map(x => x.voz || x.instr));
                 ROMANS_ESCALA.forEach(e => t.add(e.veu));
@@ -5032,6 +5116,11 @@
                 for (const aS of [conSa2, m => m]) for (const aA of [conAngles, m => m]) for (const aF of [m => m, conFrases])
                     for (const aP of [m => m, conParaules]) for (const aL of [m => m, conLab]) for (const M of [ENTRENAMENT, CONTROL])
                         t.add(fraseMision(aL(aP(aF(aA(conTaller(aS({ ...M, bloques: [] }))))))));
+                // Des del 10/12, Socials (els climes): les preguntes en veu i la missió amb els climes després de Tecno
+                CLIMA_PREGUNTES.forEach(x => t.add(x[1]));
+                for (const aS of [conSa2, m => m]) for (const aT of [conTaller, m => m]) for (const aA of [conAngles, m => m]) for (const aF of [m => m, conFrases])
+                    for (const aP of [m => m, conParaules]) for (const aL of [m => m, conLab]) for (const M of [ENTRENAMENT, CONTROL])
+                        t.add(fraseMision(aL(aP(aF(aA(conClima(aT(aS({ ...M, bloques: [] })))))))));
                 CD_PARAULES.forEach(([w]) => { t.add(`«${w}»: diftong o hiat?`); t.add(`«${w}»: digues-la a cops. Les vocals, juntes o separades?`); });
                 for (const aS of [conSa2, m => m]) for (const aT of [conTonica, m => m]) for (const aB of [conBio, m => m])
                     for (const aA of [conAngles, m => m]) for (const aL of [m => m, conLab]) for (const aP of [m => m, conParaules])
@@ -5289,6 +5378,8 @@
                 if (sa2Pendent(m)) t = conSa2(t);
                 // 7/12 (papà): Tecno (examen dj. 17/12), just després de les mates
                 if (tallerPendent(m)) t = conTaller(t);
+                // 9/12 (papà): Socials, els climes (examen sense data), un bloc curt just després de Tecno
+                if (climaPendent(m)) t = conClima(t);
                 if (castu2Pendent(m)) t = conCastu2(t);
                 if (castellaPendent(m)) t = conCastella(t);
                 if (catalaPendent(m)) t = conCatala(t);
@@ -5648,6 +5739,8 @@
                     sesion.fijos = itemsMusica();
                 } else if (b.tipo === 'taller') {
                     sesion.fijos = itemsTaller();
+                } else if (b.tipo === 'clima') {
+                    sesion.fijos = itemsClima();
                 } else if (b.tipo === 'castu2') {
                     sesion.fijos = itemsCastu2();
                 } else if (b.tipo === 'catdif') {
@@ -6131,7 +6224,7 @@
                 teclas = [];
                 oralRespuesta = null;
 
-                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica', 'parens'].includes(item.tipo);
+                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica', 'parens'].includes(item.tipo);
                 const ambOpcions = ambPreg && !!item.opcions;
                 const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2'].includes(item.tipo) && !ambOpcions) ||
                     (item.tipo === 'parens' && !!item.maxXifres);
@@ -6157,7 +6250,7 @@
                     hablar(PAS10_DITS);
                 }
                 opCardEl.classList.toggle('op-tema1-clau', item.modo === 'concepte');
-                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) && !item.html);
+                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) && !item.html);
                 opCardEl.classList.toggle('op-cast-dibuix', ['castella', 'tecno'].includes(item.tipo) && !!item.html);
                 document.getElementById('tema1-panel').hidden = !ambOpcions;
                 document.getElementById('tema1-opcions').classList.toggle('sil', item.tipo === 'tonica');
@@ -6203,7 +6296,7 @@
                 keypad.style.display = numerico ? 'grid' : 'none';
                 vfBotones.hidden = item.tipo !== 'vf';
                 oralPanel.hidden = item.tipo !== 'oral';
-                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica', 'parens', 'frases'].includes(item.tipo);
+                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica', 'parens', 'frases'].includes(item.tipo);
                 if (item.tipo === 'paraules') pintarParaula();
                 if (item.tipo === 'lab') pintarLab();
                 document.getElementById('btn-pista').hidden = item.ayuda !== 'pista';
@@ -6458,7 +6551,7 @@
                 const el = document.getElementById('correction-pista');
                 let txt = '';
                 if (item.tipo === 'pas10' && item.clase === 'nou') txt = trucPas10(item);
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) txt = item.explica;
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) txt = item.explica;
                 if (item.objetivo) { txt = `Truc: ${fetSetmana().pista}`; hablar(fetSetmana().diccio); }
                 if (item.dificil) { txt = `Truc: ${dificilDe(item).pista}`; hablar(dificilDe(item).diccio); }
                 if (item.contraste) {
@@ -6488,7 +6581,7 @@
             // Tema 1 y castellano, elegir: si no es la buena, la solución explicada (como en las demás, se para en la primera que falla)
             function responderTema1(opcio) {
                 if (item && item.tipo === 'parens') return responderParens(opcio);
-                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo) || !item.opcions) return;
+                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) || !item.opcions) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 const ok = opcio === item.esperado;
@@ -6914,7 +7007,7 @@
                 if (item && item.tipo === 'frases') return evaluarFrase(null);
                 if (item && item.tipo === 'lab') return evaluarLab(null);
                 if (item && item.tipo === 'parens') return responderParens(null);
-                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) return;
+                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 if (item.tipo === 'catala' && item.intent === 1) return catalaAlFull(null, ms);
@@ -6928,7 +7021,7 @@
                     hablar(CATALA_VEU_PAPA);
                     return;
                 }
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'tonica'].includes(item.tipo)) {
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) {
                     registrar(item, null, false, ms, { no_lo_se: true, modo: item.modo, ...(item.nivell !== undefined ? { nivell: item.nivell, pas: item.pas } : {}) });
                     if (item.tipo === 'tema1' && item.modo === 'roma') anotarRoma(item.fix, false);
                     if (item.tipo === 'socials') { anotarSocials(item, false); tornaSocials(item); }

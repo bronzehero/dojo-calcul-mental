@@ -1283,3 +1283,49 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
         await expect(page.locator('#tema1-preg')).toHaveText(/aquest senyal\?$/);
     });
 });
+
+
+// 9/12 (papà): Socials U3, els climes (examen anunciat, sense data). Un bloc curt de 7, just després de Tecno, del 10 al 22/12.
+test.describe('Des del 10/12: Socials, els climes', () => {
+    const AMB = { ...TOTS, taller: true, clima: true, frases: true };
+    test('surt just després de Tecno, del 10 al 22/12; el 9 i el 23, no', async ({ page }) => {
+        for (const [dia, hi] of [['2026-12-09', false], ['2026-12-10', true], ['2026-12-16', true], ['2026-12-22', true], ['2026-12-23', false]]) {
+            await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
+            await preparar(page, dia, AMB);
+            await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+            const p = await pasos(page);
+            expect(p.some(x => x.includes('Socials: els climes')), dia).toBe(hi);
+            if (hi) {
+                const abans = dia <= '2026-12-16' ? 'Tecno: el taller' : 'Múltiples';
+                expect(p.findIndex(x => x.includes('Socials: els climes')), dia).toBe(p.findIndex(x => x.includes(abans)) + 1);
+            }
+        }
+    });
+    test('7 al dia (1 zones, 2 càlids, 2 temperats, 1 freds, 1 climograma), opcions diferents i totes amb veu', async ({ page }) => {
+        await preparar(page, '2026-12-10', AMB);
+        const it = await page.evaluate(() => window.__itemsClima());
+        expect(it.map(x => x.bloc).sort()).toEqual([1, 2, 2, 3, 3, 4, 5]);
+        const totes = (await page.evaluate(() => window.__preguntesTria())).clima;
+        expect(totes.length).toBeGreaterThan(45);
+        expect(new Set(totes.map(p => p[1])).size).toBe(totes.length);
+        const textos = await page.evaluate(() => window.__textosVeu());
+        for (const p of totes) {
+            expect(new Set([p[2], ...p[3]]).size, p[1]).toBe(1 + p[3].length);
+            expect(textos, p[1]).toContain(p[1]);
+            expect(p[4], p[1]).toBeTruthy();
+        }
+        // Els veïns que es creuen: la selva és equatorial, la sabana tropical, la tundra polar i la taigà continental
+        expect(totes.find(p => p[1] === 'La vegetació del clima equatorial és…')[2]).toBe('La selva');
+        expect(totes.find(p => p[1] === 'La tundra és del clima…')[2]).toBe('Polar');
+    });
+    test('la pregunta sona i les respostes s\'obren quan acaba', async ({ page }) => {
+        await preparar(page, '2026-12-10', { clima: true });
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toContainText('Socials: els climes');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().veuPreg)).toBeTruthy();
+        const a = await page.evaluate(() => window.__tema1Actual());
+        expect(a.veuPreg).toBe(a.texto);
+        await expect(page.locator('#tema1-opcions .tema1-btn').first()).toBeEnabled({ timeout: 12000 });
+    });
+});
