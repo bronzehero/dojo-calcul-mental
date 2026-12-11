@@ -1235,10 +1235,14 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
             if (hi) expect(p.findIndex(x => x.includes('Tecno: el taller')), dia).toBe(p.findIndex(x => x.includes('Múltiples')) + 1);
         }
     });
-    test('12 al dia (2 normes, 3 senyals, 3 eines, 2 mesures, 2 procés), opcions diferents i totes amb veu', async ({ page }) => {
+    test('13 al dia (2 normes, 3 senyals, 3 eines, 3 mesures, 2 procés), opcions diferents i totes amb veu', async ({ page }) => {
         await preparar(page, '2026-12-07', AMB);
         const it = await page.evaluate(() => window.__itemsTaller());
-        expect(it.map(x => x.bloc).sort()).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]);
+        expect(it.map(x => x.bloc).sort()).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]);
+        // 11/12 (papà): les mesures d'una en una, cm → mm, sempre la d'1 cm i després en ordre (la d'abans és l'exemple)
+        const mes = it.filter(x => x.bloc === 4);
+        expect(mes[0].preg).toBe('mesura 1 cm a mm');
+        expect(Number(mes[1].bona)).toBeLessThan(Number(mes[2].bona));
         const totes = (await page.evaluate(() => window.__preguntesTria())).taller;
         expect(totes.length).toBeGreaterThan(60);
         expect(new Set(totes.map(p => p[1])).size).toBe(totes.length);
@@ -1254,9 +1258,45 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
         expect(amb.filter(p => p[1].startsWith('senyal')).length).toBe(36);
         expect(amb.filter(p => p[1].startsWith('eina')).length).toBe(58);
         for (const p of amb) expect(fs.existsSync(path.resolve(__dirname, '..', 'img', 'taller', p[5] + '.png')), p[5]).toBe(true);
-        // El que va fallar al Full 02: on no hi ha coma per moure
-        expect(totes.find(p => p[1] === '150 mm són…')[2]).toBe('15 cm');
-        expect(totes.find(p => p[1] === '5 cm són…')[2]).toBe('50 mm');
+        // Les mesures ja no són per triar (endevinava): cap pregunta de mm/cm amb opcions
+        expect(totes.filter(p => p[0] === 4)).toEqual([]);
+        for (const x of mes) {
+            expect(fs.existsSync(path.resolve(__dirname, '..', 'img', 'taller', x.img + '.png')), x.img).toBe(true);
+            expect(textos, x.preg).toContain(x.veu);
+            expect(x.explica).toContain(`= ${x.bona} mm`);
+        }
+    });
+    test('les mesures: el regle, la pregunta en veu, i el número amb el teclat; si falla, torna al final', async ({ page }) => {
+        const envios = await preparar(page, '2026-12-07', { taller: true });
+        await page.evaluate(() => {
+            const m = window.__itemsTaller().filter(x => x.bloc === 4).slice(0, 2);
+            localStorage.setItem('dojo_taller', JSON.stringify({ falla: m }));
+        });
+        await page.reload();
+        await page.click('#btn-start-game');
+        await expect(page.locator('#intro-titulo')).toContainText('Tecno');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(() => page.evaluate(() => window.__tema1Actual() && window.__tema1Actual().img)).toBe('regle_1');
+        await expect(page.locator('.taller-senyal img')).toBeVisible();
+        await expect(page.locator('#keypad')).toBeVisible();
+        await expect(page.locator('#tema1-panel')).toBeHidden();
+        await expect(page.locator('#tema1-preg')).toContainText('Quants mil·límetres fa 1 centímetre?');
+        // Malament: 100 (el que va posar a l'examen de prova)
+        for (const d of '100') await page.click(`#keypad [data-key="${d}"]`);
+        await page.click('#keypad [data-key="enter"]');
+        await expect(page.locator('#gentle-correction-box')).toBeVisible();
+        await expect(page.locator('#correction-math-text')).toHaveText('1 cm = 10 mm');
+        await expect(page.locator('#correction-pista')).toContainText('10 ratlletes');
+        await page.click('#btn-correction-continue');
+        // La segona, bé
+        const b = await page.evaluate(() => window.__tema1Actual());
+        expect(b.img).not.toBe('regle_1');
+        for (const d of b.esperado) await page.click(`#keypad [data-key="${d}"]`);
+        await page.click('#keypad [data-key="enter"]');
+        await expect.poll(() => envios.filter(e => e.datos.modulo === 'taller').length).toBe(2);
+        const dades = envios.filter(e => e.datos.modulo === 'taller').map(e => e.datos);
+        expect(dades.map(d => d.correcta)).toEqual([false, true]);
+        expect(dades[0].respuesta).toBe('100');
     });
     test('la pregunta sona i les respostes s\'obren quan acaba', async ({ page }) => {
         await preparar(page, '2026-12-07', { taller: true });

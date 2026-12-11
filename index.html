@@ -1117,6 +1117,7 @@
         .op-cast-dibuix .operation-text { width: 100%; }
         .taller-senyal { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
         .taller-senyal img { width: 11rem; height: 11rem; object-fit: contain; background: #fff; border-radius: 0.8rem; padding: 0.4rem; }
+        .taller-senyal img.regle { width: auto; height: auto; max-width: 100%; max-height: 10rem; padding: 0; }
         .op-cast-dibuix #op-factors { display: block; width: 100%; }
         .dibuix-cast { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 14px; border: 3px solid #1e293b; background: #fff; }
         .btn-escoltar-xifra { width: 100%; margin-top: 14px; font-size: 1.3rem; padding: 12px; background: #faf5ff; border: 2px solid #e9d5ff; border-radius: 16px; color: #6b21a8; }
@@ -3527,17 +3528,7 @@
                 [3, 'La volandera serveix perquè…', 'El cap del cargol no passi pel forat', ['El cargol entri més ràpid', 'La peça no pesi tant'], TA_UNIO],
                 [3, 'Quin element d\'unió no es pot treure sense trencar-lo?', 'El rebló', ['El cargol', 'La femella'], TA_UNIO],
                 [3, 'Quins són elements de protecció?', 'Guants, ulleres, davantal, protectors auditius i mascareta', ['Martell, serra i llima', 'Cargol, femella i volandera'], 'Elements de protecció, per treballar segur: guants, ulleres de protecció, davantal, protectors auditius i mascareta.'],
-                // 4 · les mesures (Full 02)
-                [4, '1 cm són…', '10 mm', ['100 mm', '1 mm'], TA_CM_MM],
-                [4, '5 cm són…', '50 mm', ['5 mm', '0,5 mm'], TA_CM_MM],
-                [4, '10 cm són…', '100 mm', ['10 mm', '1.000 mm'], TA_CM_MM],
-                [4, '7,5 cm són…', '75 mm', ['7,5 mm', '750 mm'], TA_CM_MM],
-                [4, '150 mm són…', '15 cm', ['1,50 cm', '150 cm'], TA_CM_MM],
-                [4, '12 mm són…', '1,2 cm', ['12 cm', '120 cm'], TA_CM_MM],
-                [4, '5 mm són…', '0,5 cm', ['5 cm', '50 cm'], TA_CM_MM],
-                [4, 'Per passar de centímetres a mil·límetres, què fas?', 'Multiplico per 10', ['Divideixo entre 10', 'No canvia res'], TA_CM_MM],
-                [4, 'Per passar de mil·límetres a centímetres, què fas?', 'Divideixo entre 10', ['Multiplico per 10', 'No canvia res'], TA_CM_MM],
-                [4, 'Què és més llarg, 75 cm o 75 mm?', '75 cm', ['75 mm', 'Són iguals'], 'Primer, la mateixa unitat: 75 cm = 750 mm, molt més que 75 mm.'],
+                // 4 · les mesures: des del 12/12 van a part (TALLER_MESURES), d'una en una i amb el regle
                 // 5 · el procés tecnològic
                 [5, 'Quantes fases té el procés tecnològic?', '5', ['3', '10'], TA_FASES],
                 [5, 'La primera fase del procés tecnològic és…', 'Identificació del problema', ['Construcció del prototipus', 'Avaluació'], TA_FASES],
@@ -3622,16 +3613,39 @@
                     `${nom}: ${fam.toLowerCase()}. ${TA_EINES}`, img, TA_PREG_FAMILIA]);
             });
             // Les fallades d'abans que ja no hi són (els senyals descrits amb paraules) no tornen
-            const TALLER_VALIDES = new Set(TALLER_PREGUNTES.map(p => p[1]));
+            // 11/12, l'examen de prova en paper: totes les mesures malament (1 cm = 100 mm, 150 mm = 1500 cm, 75 mm més llarg que 75 cm).
+            // Papà: «de una en una»: un exemple molt fàcil i després una de casi igual, només centímetres → mil·límetres,
+            // i sense opcions (triant, endevinava). Amb el regle: la barra de N cm i les seves ratlletes, i l'exemple és la d'abans.
+            const TA_MM = n => `Cada centímetre té 10 ratlletes petites, i cada ratlleta és 1 mil·límetre. ${n === 1 ? '1 cm = 10 mm' : `${n} cm = ${Array(n).fill(10).join(' + ')} = ${n * 10} mm`}. Al número li poses un zero al darrere: ${n} → ${n * 10}.`;
+            const TALLER_MESURES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
+                const titol = n === 1
+                    ? "Mira el regle. Del 0 a l'1 hi ha 10 ratlletes petites, i cada una és 1 mil·límetre. Quants mil·límetres fa 1 centímetre?"
+                    : `Exemple: ${n - 1} cm = ${(n - 1) * 10} mm. Ara tu: la barra fa ${n} cm. Quants mil·límetres són?`;
+                // A la veu, les paraules senceres: la Matxa llegeix «cm» i «mm» malament (Whisper: «3 cu», «dos més 20»)
+                const veu = n === 1 ? titol : `Exemple: ${n - 1} centímetres són ${(n - 1) * 10} mil·límetres. Ara tu: la barra fa ${n} centímetres. Quants mil·límetres són?`;
+                return { bloc: 4, num: true, preg: `mesura ${n} cm a mm`, titol, veu, op: `${n} cm`, bona: String(n * 10), img: `regle_${n}`,
+                    solucio: `${n} cm = ${n * 10} mm`, diu: `${n} cm són ${n * 10} mil·límetres`, explica: TA_MM(n) };
+            });
+            const TALLER_VALIDES = new Set([...TALLER_PREGUNTES.map(p => p[1]), ...TALLER_MESURES.map(x => x.preg)]);
             const fitxaTaller = ([bloc, preg, bona, altres, explica, img, veu]) => ({ bloc, preg, bona, altres, explica, ...(img ? { img, veu } : {}) });
-            const htmlSenyal = x => `<div class="taller-senyal"><img src="img/taller/${x.img}.png" alt="Senyal"></div>`;
-            // 12 al dia: 2 de normes, 3 de senyals, 3 d'eines, 2 de mesures, 2 del procés (les fallades d'ahir, primer)
-            const TALLER_PER_DIA = [2, 3, 3, 2, 2];
+            const htmlSenyal = x => `<div class="taller-senyal"><img${x.img.startsWith('regle') ? ' class="regle"' : ''} src="img/taller/${x.img}.png" alt="${x.img.startsWith('regle') ? 'Regle' : 'Senyal'}"></div>`;
+            // 13 al dia: 2 de normes, 3 de senyals, 3 d'eines, 3 de mesures (des del 12/12), 2 del procés (les fallades d'ahir, primer)
+            const TALLER_PER_DIA = [2, 3, 3, 3, 2];
+            // Les mesures sempre de petita a gran (també les que tornen d'ahir, que surten barrejades): la d'abans fa d'exemple
+            const ordenaMesures = items => {
+                const llocs = items.map((x, i) => x.bloc === 4 ? i : -1).filter(i => i >= 0);
+                const mes = llocs.map(i => items[i]).sort((a, b) => Number(a.bona) - Number(b.bona));
+                llocs.forEach((i, k) => { items[i] = mes[k]; });
+                return items;
+            };
             const itemsTaller = () => {
                 const val = f => TALLER_VALIDES.has(f.preg);
-                if (leerTria('taller').fet === hoy()) return itemsTria('taller', [], 0, val);
-                const noves = [1, 2, 3, 4, 5].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1]));
-                return itemsTria('taller', shuffle(noves).map(fitxaTaller), 12, val);
+                if (leerTria('taller').fet === hoy()) return ordenaMesures(itemsTria('taller', [], 0, val));
+                const noves = shuffle([1, 2, 3, 5].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1])).map(fitxaTaller));
+                // Les mesures, cada dia: la d'1 cm (la base) i dues més, en ordre (2 → 3 cm, la d'abans és l'exemple)
+                const m = [TALLER_MESURES[0], ...shuffle(TALLER_MESURES.slice(1)).slice(0, TALLER_PER_DIA[3] - 1).sort((a, b) => a.bona - b.bona)];
+                const tots = [...noves.slice(0, 4), ...m, ...noves.slice(4)];
+                return ordenaMesures(itemsTria('taller', tots, tots.length, val));
             };
             const tallerPendent = m => dojoNou(m) && hoy() >= TALLER_DES_DE && hoy() <= TALLER_FINS && !leerTria('taller').pausa && itemsTaller().length > 0;
             const conTaller = m => ({ ...m, bloques: [...m.bloques, { tipo: 'taller' }] });
@@ -5023,7 +5037,7 @@
             window.__itemsCastu2 = () => itemsCastu2().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona }));
             window.__itemsCatdif = () => itemsCatdif().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
             window.__itemsClima = () => itemsClima().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres }));
-            window.__itemsTaller = () => itemsTaller().map(x => ({ bloc: x.bloc, preg: x.preg, bona: x.bona, altres: x.altres, img: x.img, veu: x.veu, explica: x.explica }));
+            window.__itemsTaller = () => itemsTaller().map(x => ({ ...x }));
             window.__preguntesTria = () => ({ musica: [...MUSICA_PREGUNTES, ...MUSICA_PAPER], castu2: CASTU2_PREGUNTES, catdif: CATDIF_PREGUNTES, angles: ANGLES_PREGUNTES, taller: TALLER_PREGUNTES, clima: CLIMA_PREGUNTES });
             window.__anglesPreguntes = () => ANGLES_PREGUNTES;
             window.__anglesCopies = () => ANGLES_PREGUNTES.map(p => fraseCopiaAngles({ veu: veuAngles(p[5]) }));
@@ -5113,6 +5127,7 @@
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
                 // Des del 7/12, Tecno (el taller): les preguntes en veu i la missió amb Tecno després de les mates
                 TALLER_PREGUNTES.forEach(x => t.add(x[6] || x[1]));
+                TALLER_MESURES.forEach(x => t.add(x.veu));
                 for (const aS of [conSa2, m => m]) for (const aA of [conAngles, m => m]) for (const aF of [m => m, conFrases])
                     for (const aP of [m => m, conParaules]) for (const aL of [m => m, conLab]) for (const M of [ENTRENAMENT, CONTROL])
                         t.add(fraseMision(aL(aP(aF(aA(conTaller(aS({ ...M, bloques: [] }))))))));
@@ -6159,7 +6174,9 @@
                 if (TRIA_TIPUS.includes(tipo)) {
                     const x = sesion.fijos[sesion.hechos];
                     // SA2 des del 21/11: el múltiple i el divisor, construïts amb la taula i escrits amb el teclat
-                    if (x.num) return { tipo, modo: `bloc${x.bloc}`, texto: x.op, html: htmlOperacion(x.op), sensIgual: !!x.sensIgual,
+                    if (x.num) return { tipo, modo: `bloc${x.bloc}`, texto: x.op, html: (x.img ? htmlSenyal(x) : '') + htmlOperacion(x.op), sensIgual: !!x.sensIgual,
+                        // Les mesures: fins a 4 xifres, que el 100 (el que va posar a l'examen de prova) no es quedi en un 10 que compta com a bé
+                        ...(tipo === 'taller' ? { veu: x.veu, maxXifres: 4 } : {}),
                         clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona, preg: x.titol, opcions: null, solucio: x.solucio,
                         explica: x.explica, diu: x.diu, fix: x, taula: sa2Taula(x) };
                     return { tipo, modo: `bloc${x.bloc}`, texto: x.preg, ...(x.img ? { html: htmlSenyal(x) } : {}), clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona,
@@ -6226,7 +6243,7 @@
 
                 const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica', 'parens'].includes(item.tipo);
                 const ambOpcions = ambPreg && !!item.opcions;
-                const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2'].includes(item.tipo) && !ambOpcions) ||
+                const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2', 'taller'].includes(item.tipo) && !ambOpcions) ||
                     (item.tipo === 'parens' && !!item.maxXifres);
                 opFactorsEl.innerHTML = item.html || htmlOperacion(item.texto);
                 marcarCanviDeSigne();
@@ -6241,7 +6258,7 @@
                 const taulaEl = document.getElementById('sa2-taula');
                 taulaEl.hidden = !item.taula;
                 taulaEl.innerHTML = item.taula ? htmlTaula(item.taula) : '';
-                if ((item.tipo === 'tema1' || item.tipo === 'tonica') && item.veu) hablar(item.veu);
+                if ((item.tipo === 'tema1' || item.tipo === 'tonica' || (item.tipo === 'taller' && !ambOpcions)) && item.veu) hablar(item.veu);
                 // Parèntesis: la pregunta en veu quan canvia el tipus (no a cada una)
                 if (item.tipo === 'parens' && sesion.parensModo !== item.modo) { sesion.parensModo = item.modo; hablar(item.preg); }
                 if (item.tipo === 'pas10' && item.clase === 'nou') {
@@ -6510,9 +6527,9 @@
                 const girada = !ok && item.tipo !== 'teclear' && esGirada(item.esperado, currentInput);
                 const extra = {};
                 if (girada) extra.girada = true;
-                if (['tema1', 'sa2'].includes(item.tipo)) extra.modo = item.modo;
+                if (['tema1', 'sa2', 'taller'].includes(item.tipo)) extra.modo = item.modo;
                 if (item.taula) extra.taula = item.taula;
-                if (item.tipo === 'sa2') { anotarTria('sa2', item, ok); if (!ok) tornaTria(item); }
+                if (['sa2', 'taller'].includes(item.tipo)) { anotarTria(item.tipo, item, ok); if (!ok) tornaTria(item); }
                 if (item.nivell !== undefined) { extra.nivell = item.nivell; extra.pas = item.pas; }
                 if (item.modo === 'arrel') extra.quadrat = item.quadrat;
                 if (item.tipo === 'tema1' && item.modo === 'roma') anotarRoma(item.fix, ok);
@@ -6539,7 +6556,7 @@
                     if (item.dificil) hablar(dificilDe(item).diccio);
                     celebrar(item.diu);
                 } else {
-                    const mates = item.tipo === 'teclear' ? item.texto : ['tema1', 'sa2'].includes(item.tipo) ? item.solucio : `${item.texto} = ${item.esperado}`;
+                    const mates = item.tipo === 'teclear' ? item.texto : ['tema1', 'sa2', 'taller'].includes(item.tipo) ? item.solucio : `${item.texto} = ${item.esperado}`;
                     const titulo = girada ? '🔄 Les xifres són bones, però girades!' : '🌸 Gairebé! Fixa-t\'hi bé:';
                     mostrarCorreccion(titulo, mates, `Tu has posat: ${currentInput}`);
                     mostrarPistaCorreccion();
