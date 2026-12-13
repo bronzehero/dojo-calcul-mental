@@ -875,6 +875,24 @@ test.describe('Des del 24/11: SA2 amb primers i compostos', () => {
 });
 
 
+// 12/12: el simulacre adaptat de l'Olga. Des del 13/12, cada dia 2 de «quin càlcul resol el problema» i vocabulari (bloc 9).
+test.describe('Des del 13/12: mates, problemes i vocabulari del simulacre', () => {
+    test('el 12/12 no n\'hi ha; el 13/12, 2, amb la bona entre les opcions i en veu', async ({ page }) => {
+        await preparar(page, '2026-12-12', { sa2: true });
+        expect((await page.evaluate(() => window.__itemsSa2())).filter(x => x.bloc === 9)).toHaveLength(0);
+        await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+        await preparar(page, '2026-12-13', { sa2: true });
+        const p = (await page.evaluate(() => window.__itemsSa2())).filter(x => x.bloc === 9);
+        expect(p).toHaveLength(2);
+        const textos = await page.evaluate(() => window.__textosVeu());
+        for (const x of p) {
+            expect(x.altres).not.toContain(x.bona);
+            expect(textos, x.preg).toContain(x.veu || x.preg);
+        }
+    });
+});
+
+
 // 24/11 (papà): «en el Dojo, todo lo del examen». Català (examen dc 2/12): diftongs, hiat i dièresi, de la teoria del Raül.
 test.describe('Des del 25/11: català, diftongs, hiat i dièresi', () => {
     const AMB = { ...TOTS, musica: true, catdif: true };
@@ -1235,16 +1253,21 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
             if (hi) expect(p.findIndex(x => x.includes('Tecno: el taller')), dia).toBe(p.findIndex(x => x.includes('Múltiples')) + 1);
         }
     });
-    test('13 al dia (2 normes, 3 senyals, 3 eines, 3 mesures, 2 procés), opcions diferents i totes amb veu', async ({ page }) => {
+    test('14 al dia (1 norma, 2 senyals, 2 eines, 3 mesures, 2 procés, 4 del simulacre), opcions diferents i totes amb veu', async ({ page }) => {
         await preparar(page, '2026-12-07', AMB);
         const it = await page.evaluate(() => window.__itemsTaller());
-        expect(it.map(x => x.bloc).sort()).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]);
+        expect(it.map(x => x.bloc).sort()).toEqual([1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6]);
         // 11/12 (papà): les mesures d'una en una, cm → mm, sempre la d'1 cm i després en ordre (la d'abans és l'exemple)
         const mes = it.filter(x => x.bloc === 4);
         expect(mes[0].preg).toBe('mesura 1 cm a mm');
         expect(Number(mes[1].bona)).toBeLessThan(Number(mes[2].bona));
         const totes = (await page.evaluate(() => window.__preguntesTria())).taller;
         expect(totes.length).toBeGreaterThan(60);
+        // 12/12: el simulacre de la profe (ciència i tècnica, artesanal o industrial, serrar/llimar/polir, les papereres)
+        const sim = totes.filter(p => p[0] === 6).map(p => p[1]);
+        expect(sim.length).toBeGreaterThan(25);
+        for (const q of ['La ciència és…', 'Artesanal o industrial? Una persona fabrica una cadira a mà en un taller.', 'Per polir, quina eina fas servir?'])
+            expect(sim).toContain(q);
         expect(new Set(totes.map(p => p[1])).size).toBe(totes.length);
         const textos = await page.evaluate(() => window.__textosVeu());
         for (const p of totes) {

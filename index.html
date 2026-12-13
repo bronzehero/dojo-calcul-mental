@@ -2941,6 +2941,29 @@
             }
             const SA2_MCD_TOTES = () => [...SA2_MCD_CALC.map(xs => sa2McdMcm('MCD', xs)), ...SA2_MCD_CF.map(([xs, v, e]) => sa2McdMcm('MCD', xs, v, e))];
             const SA2_MCM_TOTES = () => [...SA2_MCM_CALC.map(xs => sa2McdMcm('mcm', xs)), ...SA2_MCM_CF.map(([xs, v, e]) => sa2McdMcm('mcm', xs, v, e))];
+            // 12/12, el simulacre adaptat de l'Olga (ex. 1, 2c-d, 6 i 7): el vocabulari, les dues dreceres i QUIN càlcul resol el problema.
+            // A l'examen de prova de l'11/12 no va relacionar el problema amb el MCD o el mcm. Des del 13/12, 2 al dia (bloc 9).
+            const SA2_PROBLEMES_DES_DE = '2026-12-13';
+            const SA2_PR = "COINCIDIR, tornar a passar alhora («cada 8 dies i cada 6 dies») → mcm. REPARTIR en grups iguals, el grup MÉS GRAN possible → MCD. DE QUANTES MANERES fer grups iguals → els divisors.";
+            const SA2_VOC = 'Múltiple: és a la taula (21 és múltiple de 3). Divisor: divideix exacte (6 és divisor de 30). MCD = màxim comú divisor. mcm = mínim comú múltiple. Primer: només dos divisors, l\'1 i ell mateix.';
+            const SA2_PROBLEMES = [
+                ['El Joan menja pizza cada 8 dies i la Maria cada 6. Quan tornaran a coincidir? Es calcula…', 'El mcm', ['El MCD', 'Els divisors'], `${SA2_PR} mcm(8, 6) = 24: d'aquí a 24 dies.`],
+                ['Un autobús passa cada 10 minuts i un altre cada 15. Quan tornaran a passar alhora? Es calcula…', 'El mcm', ['El MCD', 'Els divisors'], `${SA2_PR} mcm(10, 15) = 30 minuts.`],
+                ['Tinc 12 caramels de maduixa i 18 de llimona. Vull fer bosses iguals, les més grans possible. Es calcula…', 'El MCD', ['El mcm', 'Els múltiples'], `${SA2_PR} MCD(12, 18) = 6 bosses.`],
+                ['Vull tallar dues cintes de 20 i 30 cm en trossos iguals, tan llargs com pugui. Es calcula…', 'El MCD', ['El mcm', 'Els múltiples'], `${SA2_PR} MCD(20, 30) = 10 cm.`],
+                ['De quantes maneres puc fer grups iguals en una classe de 18 alumnes? Es busquen…', 'Els divisors de 18', ['Els múltiples de 18', 'El mcm'], `${SA2_PR} Divisors de 18: 1, 2, 3, 6, 9 i 18 → 6 maneres.`],
+                ['De quantes maneres puc posar 12 cadires en files iguals? Es busquen…', 'Els divisors de 12', ['Els múltiples de 12', 'El mcm'], `${SA2_PR} Divisors de 12: 1, 2, 3, 4, 6 i 12 → 6 maneres.`],
+                ['mcm(3, 5) = 1. Cert o fals?', 'Fals: són primers, el mcm és 3 · 5 = 15', ['Cert: no tenen res repetit'], 'Si els dos són primers, el mcm és multiplicar-los: 3 · 5 = 15. (El que dona 1 és el MCD.)', 'El mínim comú múltiple de 3 i 5 és 1. Cert o fals?'],
+                ['MCD(8, 4) = 4. Cert o fals?', 'Cert: el 8 és múltiple del 4, i el MCD és el petit', ['Fals: és 8 · 4 = 32'], 'Si un és múltiple de l\'altre, el MCD és el nombre petit: MCD(8, 4) = 4. I el mcm, el gran: 8.', 'El màxim comú divisor de 8 i 4 és 4. Cert o fals?'],
+                ['MCD vol dir…', 'Màxim comú divisor', ['Mínim comú múltiple', 'Múltiple comú divisor'], SA2_VOC, 'Què vol dir M C D, en majúscules?'],
+                ['mcm vol dir…', 'Mínim comú múltiple', ['Màxim comú divisor', 'Mínim comú divisor'], SA2_VOC, 'Què vol dir m c m, en minúscules?'],
+                ['6 és … de 30.', 'Divisor', ['Múltiple', 'Primer'], SA2_VOC, '6 és múltiple o divisor de 30?'],
+                ['21 és … de 3.', 'Múltiple', ['Divisor', 'Primer'], SA2_VOC, '21 és múltiple o divisor de 3?'],
+                ['Un nombre que només té dos divisors, l\'1 i ell mateix, és…', 'Primer', ['Compost', 'Múltiple'], SA2_VOC],
+                ['4 MÚLTIPLES del 15:', '15, 30, 45, 60', ['1, 3, 5, 15', '1, 2, 3, 5'], 'Múltiples = la taula del 15: 15, 30, 45, 60… Són MÉS GRANS o iguals. (1, 3, 5 i 15 són els divisors.)', 'Quins són 4 múltiples del 15?'],
+                ['4 DIVISORS del 40:', '1, 2, 4, 5', ['40, 80, 120, 160', '40, 400, 4000, 40000'], 'Divisors = els que hi caben exactes: 1, 2, 4, 5, 8, 10, 20, 40. Són MÉS PETITS o iguals. (40, 80, 120… són múltiples.)', 'Quins són 4 divisors del 40?'],
+                ['MCD(15, 20, 50) = ?', '5', ['25', '300'], 'MCD: només el que tenen els TRES, amb l\'exponent petit. 15 = 3 · 5, 20 = 2² · 5, 50 = 2 · 5². Comú: el 5. MCD = 5. (300 és el mcm.)', 'Quin és el màxim comú divisor de 15, 20 i 50?']
+            ];
             function sa2FitxesLlargues() {
                 // Fins al 5/12: una de cada criteri (2, 3, 5 i 10) i dues de descomposició (una de descompondre i una de «quin nombre és»)
                 // Des del 6/12: criteris del 3 i d'un dels altres, les dues de descomposició, un MCD i un mcm
@@ -2948,7 +2971,9 @@
                 const criteris = mcdMcm ? [3, shuffle([2, 5, 10])[0]] : [2, 3, 5, 10];
                 const div = criteris.map(d => sa2Divisible(d, shuffle(SA2_DIVISIBLES[d])[0]));
                 const nous = mcdMcm ? [shuffle(SA2_MCD_TOTES())[0], shuffle(SA2_MCM_TOTES())[0]] : [];
-                return [...div, sa2Fitxa(shuffle(SA2_FACTORS)[0]), sa2Fitxa(shuffle(SA2_FACT_NOMBRE)[0]), ...nous];
+                const probl = hoy() >= SA2_PROBLEMES_DES_DE
+                    ? shuffle(SA2_PROBLEMES).slice(0, 2).map(([preg, bona, altres, explica, veu]) => ({ bloc: 9, preg, bona, altres, explica, ...(veu ? { veu } : {}) })) : [];
+                return [...div, sa2Fitxa(shuffle(SA2_FACTORS)[0]), sa2Fitxa(shuffle(SA2_FACT_NOMBRE)[0]), ...nous, ...probl];
             }
             const sa2Construeix = () => hoy() >= SA2_CONSTRUEIX_DES_DE;
             // L'explicació nova es diu en veu alta el primer dia (clau de veu pròpia), i després un cop per setmana com les altres
@@ -3489,6 +3514,45 @@
             const TA_UNIO = "Elements d'unió: el cargol i la femella es cargolen; la volandera fa que el cap del cargol no passi pel forat; el rebló uneix per sempre (només es treu trencant-lo); el clau es clava amb el martell.";
             const TA_CM_MM = "1 cm = 10 mm. De cm a mm, × 10: 5 cm = 50 mm, 7,5 cm = 75 mm. De mm a cm, ÷ 10: 150 mm = 15 cm, 12 mm = 1,2 cm, 5 mm = 0,5 cm. Si no hi ha coma, el número es fa 10 vegades més gran o més petit: no es queda igual.";
             const TA_FASES = "Cinc fases: 1 identificació del problema · 2 recerca i tria de la millor solució · 3 avantprojecte (croquis, plànols, materials, cost) · 4 construcció del prototipus (el primer objecte) · 5 avaluació. Al final, la memòria.";
+            const TA_CIENCIA = "CIÈNCIA: la teoria. Estudia i investiga el món i busca el coneixement. TÈCNICA: la part pràctica. Procediments i habilitats per construir o fabricar alguna cosa.";
+            const TA_ART = "ARTESANAL: a mà o amb màquines simples, a petita escala, cada producte és únic, més car. INDUSTRIAL: màquines complexes, producció en massa i ràpida, objectes iguals, més barat.";
+            const TA_OPER = "SERRAR, amb la serra: tallar a la mida. LLIMAR, amb la llima: treure'n una mica per ajustar. POLIR, amb el paper de vidre: deixar-ho llis.";
+            const TA_PAPERERA = "Les papereres, pas a pas. Problema: l'alumnat no pot separar bé els residus. Solució: una paperera amb 3 compartiments. DISSENYAR (avantprojecte): croquis i plànol. CONSTRUIR (prototipus): mesurar, serrar, llimar, enganxar, pintar. COMPROVAR (avaluació): provar-la i, si no va bé, millorar-la.";
+            const TA_AOI = (frase, bona) => [6, `Artesanal o industrial? ${frase}`, bona, [bona === 'Artesanal' ? 'Industrial' : 'Artesanal'], TA_ART];
+            const TA_BLOC6 = [
+                [6, 'La ciència és…', 'La teoria: estudia i investiga el món', ['La part pràctica: construir coses', 'Fer servir màquines'], TA_CIENCIA],
+                [6, 'La tècnica és…', 'La part pràctica: procediments per construir o fabricar', ['La teoria: estudiar el món', 'Buscar el coneixement'], TA_CIENCIA],
+                [6, 'Buscar el coneixement és cosa de…', 'La ciència', ['La tècnica'], TA_CIENCIA],
+                [6, 'Construir o fabricar alguna cosa és cosa de…', 'La tècnica', ['La ciència'], TA_CIENCIA],
+                TA_AOI('Una persona fabrica una cadira a mà en un taller.', 'Artesanal'),
+                TA_AOI('Una fàbrica produeix milers de sabates amb màquines.', 'Industrial'),
+                TA_AOI('Un terrissaire elabora un gerro manualment.', 'Artesanal'),
+                TA_AOI('Una empresa fabrica ampolles en una cadena de producció.', 'Industrial'),
+                TA_AOI('Una persona fa joies a mà en un petit taller.', 'Artesanal'),
+                TA_AOI('Una fàbrica produeix milers de joguines cada dia.', 'Industrial'),
+                TA_AOI('Un fuster fa una taula a mà, peça a peça.', 'Artesanal'),
+                TA_AOI('Una fàbrica fa milers de cotxes iguals amb robots.', 'Industrial'),
+                [6, 'Cada producte és únic. És treball…', 'Artesanal', ['Industrial'], TA_ART],
+                [6, 'Tots els objectes surten iguals. És treball…', 'Industrial', ['Artesanal'], TA_ART],
+                [6, 'Producció en massa i ràpida. És treball…', 'Industrial', ['Artesanal'], TA_ART],
+                [6, 'Producció a petita escala. És treball…', 'Artesanal', ['Industrial'], TA_ART],
+                [6, 'Es fa amb màquines complexes. És treball…', 'Industrial', ['Artesanal'], TA_ART],
+                [6, 'Es fa a mà o amb màquines simples. És treball…', 'Artesanal', ['Industrial'], TA_ART],
+                [6, 'Quin treball acostuma a ser més car?', 'L\'artesanal', ['L\'industrial'], TA_ART],
+                [6, 'Quin treball acostuma a ser més barat?', 'L\'industrial', ['L\'artesanal'], TA_ART],
+                [6, 'Per serrar, quina eina fas servir?', 'La serra', ['La llima', 'El paper de vidre'], TA_OPER],
+                [6, 'Per llimar, quina eina fas servir?', 'La llima', ['La serra', 'El paper de vidre'], TA_OPER],
+                [6, 'Per polir, quina eina fas servir?', 'El paper de vidre', ['La serra', 'La llima'], TA_OPER],
+                [6, 'La peça de fusta és massa llarga. Què fas?', 'La serro a la mida', ['La polisco', 'La pinto'], TA_OPER],
+                [6, 'La peça ha quedat una mica massa gran. Per ajustar-la, què fas?', 'La llimo', ['La pinto', 'L\'enganxo'], TA_OPER],
+                [6, 'La peça és aspra. Per deixar-la llisa, què fas?', 'La poleixo amb paper de vidre', ['La serro', 'Hi clavo un clau'], TA_OPER],
+                [6, 'Una escola vol papereres de reciclatge. Quin problema vol resoldre?', "Que l'alumnat pugui separar bé els residus", ['Que les aules siguin més boniques', 'Que hi hagi més paper'], TA_PAPERERA],
+                [6, 'Una solució tecnològica per separar els residus a l\'aula és…', 'Una paperera amb 3 compartiments', ['Una paperera més petita', 'Llençar-ho tot junt'], TA_PAPERERA],
+                [6, 'Fer el croquis i el plànol de la paperera és…', "Dissenyar: l'avantprojecte", ['Construir: el prototipus', 'Comprovar: l\'avaluació'], TA_PAPERERA],
+                [6, 'Mesurar, serrar i enganxar la paperera és…', 'Construir: el prototipus', ["Dissenyar: l'avantprojecte", 'Comprovar: l\'avaluació'], TA_PAPERERA],
+                [6, 'Provar a classe si la paperera funciona és…', "Comprovar: l'avaluació", ["Dissenyar: l'avantprojecte", 'Construir: el prototipus'], TA_PAPERERA],
+                [6, 'La paperera no separa bé els residus. Què fas?', 'La milloro i la torno a provar', ['La deixo així', 'La llenço i ja està'], TA_PAPERERA]
+            ];
             const TALLER_PREGUNTES = [
                 // 1 · les normes del taller
                 [1, 'Com es neteja la taula de treball?', 'Amb els estris adequats', ['Bufant', 'Amb la mà'], TA_NORMES],
@@ -3545,7 +3609,10 @@
                 [5, 'A la recerca de la millor solució, què es fa?', 'Pluja d\'idees i esbossos, i es tria la que millor compleix les condicions', ['Es construeix el prototipus', 'S\'escriu la memòria'], TA_FASES],
                 [5, 'Una necessitat bàsica (per sobreviure) és…', 'Alimentar-nos', ['Escoltar música', 'Viatjar'], 'Bàsiques: per sobreviure (menjar, protegir-se del fred, de la calor, de la pluja i dels animals). Secundàries: no essencials (viatjar, música, consoles).'],
                 [5, 'Una necessitat secundària (no essencial) és…', 'Jugar a la consola', ['Protegir-nos del fred', 'Alimentar-nos'], 'Bàsiques: per sobreviure (menjar, protegir-se del fred, de la calor, de la pluja i dels animals). Secundàries: no essencials (viatjar, música, consoles).'],
-                [5, 'Qui fabrica eines?', 'Només els humans', ['Els humans i els ximpanzés', 'Tots els animals'], 'Alguns animals UTILITZEN eines (pedres, branquetes), però només els humans les FABRIQUEM.']
+                [5, 'Qui fabrica eines?', 'Només els humans', ['Els humans i els ximpanzés', 'Tots els animals'], 'Alguns animals UTILITZEN eines (pedres, branquetes), però només els humans les FABRIQUEM.'],
+                // 6 · el simulacre de la profe (en paper, 12/12): ciència i tècnica, artesanal i industrial, operacions de
+                // fabricació i el procés aplicat a les papereres de reciclatge. Del simulacre i dels apunts de classe.
+                ...TA_BLOC6
             ];
             // Senyals amb la IMATGE (papà, 7/12: no descriure el senyal amb paraules; a l'examen el veurà dibuixat).
             // [imatge, tipus, què vol dir]: les imatges són les del Full 01 de la profe (img/taller/).
@@ -3629,8 +3696,9 @@
             const TALLER_VALIDES = new Set([...TALLER_PREGUNTES.map(p => p[1]), ...TALLER_MESURES.map(x => x.preg)]);
             const fitxaTaller = ([bloc, preg, bona, altres, explica, img, veu]) => ({ bloc, preg, bona, altres, explica, ...(img ? { img, veu } : {}) });
             const htmlSenyal = x => `<div class="taller-senyal"><img${x.img.startsWith('regle') ? ' class="regle"' : ''} src="img/taller/${x.img}.png" alt="${x.img.startsWith('regle') ? 'Regle' : 'Senyal'}"></div>`;
-            // 13 al dia: 2 de normes, 3 de senyals, 3 d'eines, 3 de mesures (des del 12/12), 2 del procés (les fallades d'ahir, primer)
-            const TALLER_PER_DIA = [2, 3, 3, 3, 2];
+            // 14 al dia: 1 de normes, 2 de senyals, 2 d'eines, 3 de mesures, 2 del procés i 4 del simulacre de la profe (des del 13/12;
+            // les fallades d'ahir, primer). El simulacre no té normes, senyals ni eines per imatge: en surten menys, però no deixen d'estar.
+            const TALLER_PER_DIA = [1, 2, 2, 3, 2, 4];
             // Les mesures sempre de petita a gran (també les que tornen d'ahir, que surten barrejades): la d'abans fa d'exemple
             const ordenaMesures = items => {
                 const llocs = items.map((x, i) => x.bloc === 4 ? i : -1).filter(i => i >= 0);
@@ -3641,7 +3709,7 @@
             const itemsTaller = () => {
                 const val = f => TALLER_VALIDES.has(f.preg);
                 if (leerTria('taller').fet === hoy()) return ordenaMesures(itemsTria('taller', [], 0, val));
-                const noves = shuffle([1, 2, 3, 5].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1])).map(fitxaTaller));
+                const noves = shuffle([1, 2, 3, 5, 6].flatMap(b => shuffle(TALLER_PREGUNTES.filter(p => p[0] === b)).slice(0, TALLER_PER_DIA[b - 1])).map(fitxaTaller));
                 // Les mesures, cada dia: la d'1 cm (la base) i dues més, en ordre (2 → 3 cm, la d'abans és l'exemple)
                 const m = [TALLER_MESURES[0], ...shuffle(TALLER_MESURES.slice(1)).slice(0, TALLER_PER_DIA[3] - 1).sort((a, b) => a.bona - b.bona)];
                 const tots = [...noves.slice(0, 4), ...m, ...noves.slice(4)];
@@ -5124,6 +5192,7 @@
                 Object.entries(SA2_DIVISIBLES).forEach(([d, ns]) => ns.forEach(s => t.add(sa2Divisible(Number(d), s).preg)));
                 [...SA2_FACTORS, ...SA2_FACT_NOMBRE].forEach(([preg]) => t.add(preg));
                 [...SA2_MCD_TOTES(), ...SA2_MCM_TOTES()].forEach(x => t.add(x.veu));
+                SA2_PROBLEMES.forEach(x => t.add(x[4] || x[0]));
                 CATDIF_PREGUNTES.forEach(x => t.add(x[1]));
                 // Des del 7/12, Tecno (el taller): les preguntes en veu i la missió amb Tecno després de les mates
                 TALLER_PREGUNTES.forEach(x => t.add(x[6] || x[1]));
