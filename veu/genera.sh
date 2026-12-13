@@ -1,13 +1,16 @@
 #!/bin/bash
 # Genera un MP3 por cada texto que el Dojo dice en voz alta.
-# - Explicaciones e instrucciones en catalán: Matxa-TTS v2 (gratis, en local; veu/matxa.py, desde el 8/11/2026).
-# - Dictados, palabras sueltas y pistas que nombran letras: la Joana (edge-tts). Matxa dice mal las palabras
+# - Explicaciones e instrucciones en catalán: F5-CaTTS (gratis, en local; veu/f5.py, desde el 13/12/2026).
+#   Es la voz elegida en casa; antes era Matxa (veu/matxa.py, del 8/11 al 13/12).
+#   f5.py comprueba cada audio con Whisper y el tono; los que no pasan van con la Joana.
+# - Dictados, palabras sueltas y pistas que nombran letras: la Joana (edge-tts). Matxa decía mal las palabras
 #   sueltas («cervell» → «servei») y las vocales sueltas («la e» → «la a»), y en ortografía eso confunde.
+#   Con F5 todavía no está comprobado: de momento siguen con la Joana.
 # - Los textos que empiezan por «[es] » (palabras de castellano) van con una voz castellana (Elvira),
 #   y los que empiezan por «[en] » (frases de inglés, desde el 12/11), con una inglesa (Sonia).
 #   Desde el 19/11 los «[en] » se rehacen aparte con una voz de Gemini más clara y pausada, comprobada con Whisper;
 #   este script solo genera los que falten (con Sonia), y así un texto nuevo nunca se queda sin audio.
-# Sin el venv de Matxa (~/.local/share/matxa-tts/venv), todo con la Joana.
+# Sin el venv de F5 (~/.local/share/f5-catts-venv), todo con la Joana.
 # Ejecutar después de cambiar cualquier texto hablado: las pruebas fallan si falta alguno.
 # Uso: veu/genera.sh
 set -e
@@ -75,8 +78,11 @@ JOANA_SEMPRE = ("Busca-ho al full d'apunts", 'porta hac: he, has', "l'iPad",
                 # 5/12: «mínim comú múltiple» → «mínim com un múltipla», «5 i 12» → «5 d'oig». El MCD i el mcm, tots amb la Joana
                 'comú divisor de', 'comú múltiple de')
 
-def amb_matxa(t):
-    if not os.path.exists(os.path.expanduser('~/.local/share/matxa-tts/venv/bin/python')): return False
+F5_PY = os.path.expanduser('~/.local/share/f5-catts-venv/bin/python')
+
+def amb_f5(t):
+    # Los mismos criterios que tenía Matxa: frases de explicación (las palabras sueltas, con la Joana)
+    if not os.path.exists(F5_PY): return False
     if t.startswith('[es] ') or t.startswith('[en] ') or len(t.split()) < 4 or any(x in t for x in JOANA_SEMPRE): return False
     # Català (diftong, hiat i dièresi): la paraula ha de sonar exacta (ra-ïm, po-e-ta); la Matxa no és prou segura
     if re.search(r"diftong o hiat\?|Com se separa «|Quina porta dièresi|formen un…|damunt de la lletra|Cert o fals\?", t): return False
@@ -86,13 +92,19 @@ def amb_matxa(t):
     return True
 
 textos = json.load(open('textos.json'))
-claves, per_matxa, sense_edge = [], [], []
+claves = [clave(t) for t in textos]
+# 1. Primero F5 (en local); lo que no pase su control de calidad se queda sin MP3 y lo hace la Joana en el paso 2
+per_f5 = [[clave(t), para_decir(t)] for t in textos if not os.path.exists(f'{clave(t)}.mp3') and amb_f5(t)]
+if per_f5:
+    json.dump(per_f5, open('per-f5.json', 'w'), ensure_ascii=False)
+    import subprocess
+    subprocess.run([F5_PY, '-I', '-W', 'ignore', 'f5.py', 'per-f5.json'], check=True)
+    os.remove('per-f5.json')
+# 2. Lo que falte, con edge-tts (Joana, Elvira o Sonia)
+sense_edge = []
 for t in textos:
     k = clave(t)
-    claves.append(k)
-    if not os.path.exists(f'{k}.mp3') and amb_matxa(t):
-        per_matxa.append([k, para_decir(t)])
-    elif not os.path.exists(f'{k}.mp3'):
+    if not os.path.exists(f'{k}.mp3'):
         # El servicio limita las peticiones: una cada 2 s y, si falla, reintentar con más espera
         for intento in range(4):
             es = t.startswith('[es] ') or t.startswith('[en] ')
@@ -102,14 +114,9 @@ for t in textos:
             time.sleep(30 * (intento + 1))
         else:
             if os.path.exists(f'{k}.tmp'): os.remove(f'{k}.tmp')
-            # Que la Matxa (en local) faci igualment els seus; al final es diu quins falten
+            # Al final es diu quins falten
             sense_edge.append(t)
         time.sleep(2)
-if per_matxa:
-    json.dump(per_matxa, open('per-matxa.json', 'w'), ensure_ascii=False)
-    import subprocess
-    subprocess.run([os.path.expanduser('~/.local/share/matxa-tts/venv/bin/python'), '-I', 'matxa.py', 'per-matxa.json'], check=True)
-    os.remove('per-matxa.json')
 for f in os.listdir('.'):
     if f.endswith('.mp3') and f[:-4] not in claves:
         os.remove(f); print('esborrat:', f)
