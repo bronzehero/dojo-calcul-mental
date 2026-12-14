@@ -8,9 +8,9 @@ module.exports = defineConfig({
     // Si algo se rompe de verdad, parar pronto en vez de esperar a que fallen todas
     maxFailures: 4,
     fullyParallel: true,
-    // Todos los hilos del PC a la vez: casi todo el tiempo es esperar las pausas de la app, no CPU
-    workers: '100%',
-    // Con todos los hilos, alguna prueba de tiempos falla de vez en cuando por carga (cada vez otra, y sola pasa).
+    // La mitad de los hilos (14/12): con todos, las pruebas de tiempos fallaban por carga (cada vez otra, y
+    // solas pasaban) y la publicación salía al 3.er intento.
+    workers: '50%',
     // Se repite una vez: un fallo de verdad falla las dos y no se publica.
     retries: 1,
     reporter: [['list']],

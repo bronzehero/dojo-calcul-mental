@@ -81,20 +81,22 @@ JOANA_SEMPRE = ("Busca-ho al full d'apunts", 'porta hac: he, has', "l'iPad",
 F5_PY = os.path.expanduser('~/.local/share/f5-catts-venv/bin/python')
 
 def amb_f5(t):
-    # Los mismos criterios que tenía Matxa: frases de explicación (las palabras sueltas, con la Joana)
-    if not os.path.exists(F5_PY): return False
-    if t.startswith('[es] ') or t.startswith('[en] ') or len(t.split()) < 4 or any(x in t for x in JOANA_SEMPRE): return False
-    # Català (diftong, hiat i dièresi): la paraula ha de sonar exacta (ra-ïm, po-e-ta); la Matxa no és prou segura
-    if re.search(r"diftong o hiat\?|Com se separa «|Quina porta dièresi|formen un…|damunt de la lletra|Cert o fals\?", t): return False
-    if re.match(r"^[\wà-ü·'-]+\. ", t): return False  # dictado: «cervell. El cervell treballa molt. cervell.»
-    if re.search(r"\b(amb|de|la|el|una|dues|sempre|primer|després|davant de)\s+[aeiouàèéíòóú]\b", t): return False
-    if re.search(r"(amb|la|una|dues|sempre|primer|després) " + LLETRA, t): return False
-    return True
+    """'normal' (frase d'explicació), 'estricte' (Whisper ha d'entendre TOTES les paraules) o False (la Joana)."""
+    if not os.path.exists(F5_PY) or t.startswith('[es] ') or t.startswith('[en] '): return False
+    # Diftong, hiat, dièresi i síl·labes (ra-ïm, po-e-ta) i les parelles d'accent («Primera: càmi. Segona: camí»):
+    # el que compta és COM sona la paraula, i això Whisper no ho pot comprovar. Amb la Joana.
+    if re.search(r"diftong o hiat\?|Com se separa «|Quina porta dièresi|formen un…|damunt de la lletra|Cert o fals\? .*(hiat|diftong|dièresi)|Primera: .+Segona: ", t): return False
+    # 14/12: paraules soltes, dictats, lletres i les frases que la Matxa deia malament, amb F5 però en mode estricte
+    if len(t.split()) < 4 or any(x in t for x in JOANA_SEMPRE): return 'estricte'
+    if re.match(r"^[\wà-ü·'-]+\. ", t): return 'estricte'  # dictado: «cervell. El cervell treballa molt. cervell.»
+    if re.search(r"\b(amb|de|la|el|una|dues|sempre|primer|després|davant de)\s+[aeiouàèéíòóú]\b", t): return 'estricte'
+    if re.search(r"(amb|la|una|dues|sempre|primer|després) " + LLETRA, t): return 'estricte'
+    return 'normal'
 
 textos = json.load(open('textos.json'))
 claves = [clave(t) for t in textos]
 # 1. Primero F5 (en local); lo que no pase su control de calidad se queda sin MP3 y lo hace la Joana en el paso 2
-per_f5 = [[clave(t), para_decir(t)] for t in textos if not os.path.exists(f'{clave(t)}.mp3') and amb_f5(t)]
+per_f5 = [[clave(t), para_decir(t), amb_f5(t)] for t in textos if not os.path.exists(f'{clave(t)}.mp3') and amb_f5(t)]
 if per_f5:
     json.dump(per_f5, open('per-f5.json', 'w'), ensure_ascii=False)
     import subprocess

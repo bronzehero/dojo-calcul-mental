@@ -82,7 +82,7 @@ def to(y):
     return float(np.median(f0))
 
 
-def passa(a, b, casa, hz):
+def passa(a, b, casa, hz, estricte=False):
     """a = paraules del text, b = el que ha entès Whisper.
     14/12: «set per nou, seixanta-tres» sortia sense el resultat i passava (75 %): ara l'última paraula
     ha de ser-hi, i les frases curtes (< 8 paraules) han de casar gairebé del tot."""
@@ -90,6 +90,8 @@ def passa(a, b, casa, hz):
         return False
     if a[-1] not in b[-3:]:
         return False
+    if estricte:  # paraules soltes i dictats: totes les paraules, exactes
+        return a == b
     return casa >= (0.9 if len(a) < 8 else 0.75)
 
 
@@ -108,7 +110,8 @@ def main():
     asr = pipeline('automatic-speech-recognition', model='openai/whisper-small', device='cuda', dtype=torch.float16)
     ref_text = per_f5(REF_TEXT.read_text(encoding='utf-8'))
     fets, fallen = 0, []
-    for n, (clau, text) in enumerate(pendents, 1):
+    for n, (clau, text, *mode) in enumerate(pendents, 1):
+        estricte = mode == ['estricte']
         dir_ = per_f5(text)
         millor = None
         for llavor in LLAVORS:
@@ -120,7 +123,7 @@ def main():
             a, b = norm(dir_), norm(sent)
             casa = difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() if a else 0
             hz = to(y)
-            bo = passa(a, b, casa, hz)
+            bo = passa(a, b, casa, hz, estricte)
             nota = casa - (0.5 if hz < 165 else 0) + (1 if bo else 0)
             if millor is None or nota > millor[0]:
                 millor = (nota, y, llavor, casa, hz, sent)
