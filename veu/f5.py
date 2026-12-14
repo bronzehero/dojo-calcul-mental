@@ -37,12 +37,15 @@ FF = Path.home() / '.local/share/facefusion/ffbin/ffmpeg-master-latest-linux64-g
 SR = 24000
 LLAVORS = (11, 23, 37, 51)
 
-# Lista de letras del modelo (el repo del BSC no trae vocab.txt; reconstruida el 12/12/2026)
-M = {' ': 0, '!': 1, '"': 2, "'": 3, '(': 4, ')': 5, ',': 6, '-': 7, '.': 8, '?': 19}
-M.update({chr(65 + k): 20 + k for k in range(26)})
-M.update({chr(97 + k): 46 + k for k in range(26)})
-M.update(dict(zip('ÀÁÇÈÉÍÏÑÒÓÚÜ', range(77, 89))))
-M.update(dict(zip('àáâãäçèéêëíîïñòóôöùúûü', range(89, 111))))
+# Lista de letras del modelo: la oficial del BSC (subida el 14/12/2026 a BSC-LT/F5-CaTTS, Base_v1/vocab.txt).
+# Hasta entonces usábamos una reconstruida, con el apóstrofo desplazado (llegaba como «&») y sin «·» ni números.
+VOCAB = BASE / 'Base_v1/vocab.txt'
+M = {c: i for i, c in enumerate(VOCAB.read_text(encoding='utf-8').split('\n')[:-1])}
+
+# El F5 original pasa el texto por una conversión a pinyin (para el chino) que estropea el catalán
+# («l·l», la «r»…): aviso del BSC del 14/12. Cada carácter tal cual, como en su Colab.
+import f5_tts.infer.utils_infer as _ui  # noqa: E402
+_ui.convert_char_to_pinyin = lambda textos, polyphone=True: [list(t) for t in textos]
 
 LLETRES = {'b': 'be', 'c': 'ce', 'ç': 'ce trencada', 'd': 'de', 'f': 'efa', 'g': 'ge', 'h': 'hac', 'j': 'jota',
            'k': 'ca', 'l': 'ela', 'm': 'ema', 'n': 'ena', 'p': 'pe', 'q': 'cu', 'r': 'erra', 's': 'essa', 't': 'te',
@@ -55,7 +58,7 @@ def per_f5(t):
     t = re.sub(r"(?<![\w'’·-])([bcçdfghjklmnpqrstvwxz])(?![\w'’·-])", lambda m: LLETRES[m.group(1)], t)
     t = re.sub(r'(\d+),(\d+)', lambda m: f'{num2words(int(m.group(1)), lang="ca")} coma {num2words(int(m.group(2)), lang="ca")}', t)
     t = re.sub(r'\d+', lambda m: num2words(int(m.group()), lang='ca'), t)
-    t = t.replace('…', ',').replace('’', "'").replace('·', '').replace(':', ',').replace(';', ',')
+    t = t.replace('…', ',').replace('’', "'").replace(':', ',').replace(';', ',')
     t = ''.join(c if c in M else ' ' for c in t)
     return re.sub(r'\s+', ' ', t).strip()
 
@@ -105,8 +108,7 @@ def mp3(y, fitxer):
 
 def main():
     pendents = json.load(open(sys.argv[1], encoding='utf-8'))
-    tts = F5TTS(model='F5TTS_v1_Base', ckpt_file=str(CKPT), vocab_file=str(BASE / 'eines/vocab_ascii.txt'), device='cuda')
-    tts.ema_model.vocab_char_map = M
+    tts = F5TTS(model='F5TTS_v1_Base', ckpt_file=str(CKPT), vocab_file=str(VOCAB), device='cuda')
     asr = pipeline('automatic-speech-recognition', model='openai/whisper-small', device='cuda', dtype=torch.float16)
     ref_text = per_f5(REF_TEXT.read_text(encoding='utf-8'))
     fets, fallen = 0, []
