@@ -805,6 +805,21 @@ test.describe('Des del 24/11: SA2 amb primers i compostos', () => {
         }
         expect(p.some(x => x.bona === 'Primer')).toBe(true);
     });
+    test('des del 17/12, 4 de «primer o compost» (2 i 2) i cada botó diu què vol dir', async ({ page }) => {
+        await preparar(page, '2026-12-17', { sa2: true });
+        for (let k = 0; k < 10; k++) {
+            const p = (await page.evaluate(() => window.__itemsSa2())).filter(x => x.bloc === 5);
+            expect(p).toHaveLength(4);
+            for (const x of p) {
+                const n = Number(x.preg.match(/\d+/)[0]);
+                const divisors = [...Array(n + 1).keys()].filter(d => d > 0 && n % d === 0).length;
+                expect(x.bona).toBe(divisors === 2 ? 'Primer: només 2 divisors' : 'Compost: més de 2 divisors');
+                expect([x.bona, ...x.altres].sort()).toEqual(['Compost: més de 2 divisors', 'Ni primer ni compost (el 0 i l\'1)', 'Primer: només 2 divisors']);
+            }
+            expect(p.filter(x => x.bona.startsWith('Primer'))).toHaveLength(2);
+            expect(new Set(p.map(x => x.preg)).size).toBe(4);
+        }
+    });
     test('amb fallades d\'altres dies, els primers hi continuen sent', async ({ page }) => {
         const falla = [1, 2, 3, 4].map(i => ({ bloc: 4, preg: `Regla ${i}`, bona: 'Cert', altres: ['Fals'], explica: 'x' }));
         await preparar(page, '2026-11-24', { sa2: true }, { sa2: { falla } });

@@ -2850,8 +2850,14 @@
                 [0], [1]
             ];
             const SA2_PRIMER_REGLA = "PRIMER: només té dos divisors, l'1 i ell mateix. COMPOST: en té més. EP!! El 0 i l'1 no són ni primers ni compostos.";
+            // 16/12: del 2 al 16/12, 1 de cada 3 bé, i en els dos sentits (el 3, el 5 i el 29 → «compost»; el 6, el 14 i el 25 → «primer»):
+            // sap trobar divisors, però no té lligada cada paraula amb el que vol dir. Des del 17/12, cada botó porta el seu significat
+            // (és el que pregunta l'exercici 1 de l'examen) i en surten 4 al dia, 2 primers i 2 compostos.
+            const SA2_PRIMER_DEF_DES_DE = '2026-12-17';
             function sa2Primer([n, a, b]) {
-                const opcions = ['Primer', 'Compost', 'Ni primer ni compost'];
+                const opcions = hoy() >= SA2_PRIMER_DEF_DES_DE
+                    ? ['Primer: només 2 divisors', 'Compost: més de 2 divisors', 'Ni primer ni compost (el 0 i l\'1)']
+                    : ['Primer', 'Compost', 'Ni primer ni compost'];
                 const bona = n < 2 ? opcions[2] : a ? opcions[1] : opcions[0];
                 const explica = n < 2 ? "EP!! El 0 i l'1 no són ni primers ni compostos."
                     : a ? `${n} = ${a} × ${b}: té més divisors que l'1 i ell mateix (el ${a}${b !== a ? ` i el ${b}` : ''}). És compost.`
@@ -3019,7 +3025,11 @@
                     // 24/11, examen de prova: va posar el 25 entre els 10 primers primers. Des del 25/11, la meitat de dies el compost és
                     // un dels que semblen primers (senars: 21, 25, 27)
                     const trampa = hoy() >= SA2_TRAMPA_DES_DE && Math.random() < 0.5;
-                    out.push(sa2Primer(shuffle(primers)[0]), sa2Primer(shuffle(trampa ? SA2_TRAMPA : altres)[0]));
+                    if (hoy() >= SA2_PRIMER_DEF_DES_DE) {
+                        // 2 primers (diferents) i 2 compostos: un dels que semblen primers (21, 25, 27) i un altre de la llista
+                        const [p1, p2] = shuffle(primers), compostos = SA2_PRIMERS.filter(x => x[1]);
+                        out.push(sa2Primer(p1), sa2Primer(p2), sa2Primer(shuffle(SA2_TRAMPA)[0]), sa2Primer(shuffle(compostos)[0]));
+                    } else out.push(sa2Primer(shuffle(primers)[0]), sa2Primer(shuffle(trampa ? SA2_TRAMPA : altres)[0]));
                 }
                 if (sa2Llarg()) out.push(...sa2FitxesLlargues());
                 return shuffle(out);
