@@ -3732,7 +3732,8 @@
             // Papà (9/12): «vamos a ir preparando cositas ya». Un bloc curt, com el vídeo, tot dels apunts i la presentació de la profe.
             // Les opcions dolentes són els veïns que es creuen (temps/clima, elements/factors, equatorial/tropical, selva/sabana,
             // tundra/taigà, caduca/perenne). Quan hi hagi data, s'allarga i CLIMA_FINS passa a ser la vigília.
-            const CLIMA_DES_DE = '2026-12-10', CLIMA_FINS = '2026-12-22';
+            // 17/12 (papà, a mitja missió): sense data d'examen no té sentit; fora des d'avui, també de la missió a mitges.
+            const CLIMA_DES_DE = '2026-12-10', CLIMA_FINS = '2026-12-16';
             const CL_TEMPS = "TEMPS: com està l'atmosfera en un moment i un lloc (avui plou). Canvia en minuts, hores o dies. CLIMA: el temps mitjà d'una regió durant molts anys. És estable.";
             const CL_ELEMENTS = "ELEMENTS del clima: temperatura, humitat, pressió, vents i precipitacions. FACTORS climàtics: latitud, altitud i distància del mar.";
             const CL_ZONES = "Tres zones. CÀLIDS, entre els tròpics: equatorial, tropical, desèrtic. TEMPERATS, quatre estacions: oceànic, mediterrani, continental. FREDS, als pols i a més de 2.500 m: polar i d'alta muntanya.";
@@ -5391,7 +5392,7 @@
             // 18/11 (papà): el castellà de la U2 surt també de la missió que va quedar a mitges (la va parar just al castellà).
             // Es treu de la llista guardada i el número de bloc es corregeix perquè continuï on toca.
             function treuBlocsRetirats(p) {
-                const BLOCS_RETIRATS = ['castu2'];
+                const BLOCS_RETIRATS = ['castu2', 'clima'];
                 const ec = p.enCurso;
                 if (!ec || !Array.isArray(ec.bloques) || !ec.bloques.some(b => BLOCS_RETIRATS.includes(b.tipo))) return p;
                 const abans = ec.bloques.slice(0, ec.bloque || 0).filter(b => BLOCS_RETIRATS.includes(b.tipo)).length;

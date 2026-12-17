@@ -1366,8 +1366,8 @@ test.describe('Del 7 al 16/12: Tecno, el taller', () => {
 // 9/12 (papà): Socials U3, els climes (examen anunciat, sense data). Un bloc curt de 7, just després de Tecno, del 10 al 22/12.
 test.describe('Des del 10/12: Socials, els climes', () => {
     const AMB = { ...TOTS, taller: true, clima: true, frases: true };
-    test('surt just després de Tecno, del 10 al 22/12; el 9 i el 23, no', async ({ page }) => {
-        for (const [dia, hi] of [['2026-12-09', false], ['2026-12-10', true], ['2026-12-16', true], ['2026-12-22', true], ['2026-12-23', false]]) {
+    test('surt just després de Tecno, del 10 al 16/12 (17/12 papà: fora); el 9 i el 17, no', async ({ page }) => {
+        for (const [dia, hi] of [['2026-12-09', false], ['2026-12-10', true], ['2026-12-16', true], ['2026-12-17', false], ['2026-12-22', false]]) {
             await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
             await preparar(page, dia, AMB);
             await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
@@ -1378,6 +1378,17 @@ test.describe('Des del 10/12: Socials, els climes', () => {
                 expect(p.findIndex(x => x.includes('Socials: els climes')), dia).toBe(p.findIndex(x => x.includes(abans)) + 1);
             }
         }
+    });
+    test('17/12: a la missió que va quedar a mitges, els climes ja no hi són i continua on toca (anglès)', async ({ page }) => {
+        await preparar(page, '2026-12-17', AMB, { plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES,
+            enCurso: { id: 10, bloque: 2, fecha: '2026-12-17', bloques: [{ tipo: 'sa2' }, { tipo: 'clima' }, { tipo: 'angles' }] } } });
+        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
+        const p = (await pasos(page)).join(' | ');
+        expect(p).not.toContain('Socials: els climes');
+        expect(p).toContain('English');
+        const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')));
+        expect(plan.enCurso.bloques.map(b => b.tipo)).toEqual(['sa2', 'angles']);
+        expect(plan.enCurso.bloque).toBe(1);
     });
     test('7 al dia (1 zones, 2 càlids, 2 temperats, 1 freds, 1 climograma), opcions diferents i totes amb veu', async ({ page }) => {
         await preparar(page, '2026-12-10', AMB);
