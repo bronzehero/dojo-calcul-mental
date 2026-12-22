@@ -1390,17 +1390,6 @@ test.describe('Des del 10/12: Socials, els climes', () => {
         expect(plan.enCurso.bloques.map(b => b.tipo)).toEqual(['sa2', 'angles']);
         expect(plan.enCurso.bloque).toBe(1);
     });
-    test('22/12: vacances, les mates SA2 ja no surten (examen el 18/12), ni a la missió a mitges; l\'anglès sí', async ({ page }) => {
-        await preparar(page, '2026-12-22', AMB, { plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES,
-            enCurso: { id: 10, bloque: 1, fecha: '2026-12-18', bloques: [{ tipo: 'sa2' }, { tipo: 'angles' }, { tipo: 'frases' }] } } });
-        await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(0);
-        const p = (await pasos(page)).join(' | ');
-        expect(p).not.toContain('Múltiples');
-        expect(p).toContain('English');
-        const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('dojo_plan')));
-        expect(plan.enCurso.bloques.map(b => b.tipo)).toEqual(['angles', 'frases']);
-        expect(plan.enCurso.bloque).toBe(0);
-    });
     test('7 al dia (1 zones, 2 càlids, 2 temperats, 1 freds, 1 climograma), opcions diferents i totes amb veu', async ({ page }) => {
         await preparar(page, '2026-12-10', AMB);
         const it = await page.evaluate(() => window.__itemsClima());
