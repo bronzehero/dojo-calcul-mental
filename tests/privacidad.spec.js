@@ -20,6 +20,8 @@ test.describe('Nada personal en lo que se publica', () => {
             if (f === 'index.html') {
                 // Única excepción: las claves antiguas del iPad, necesarias para migrar su progreso
                 texto = texto.replace(/'dojo_abril_[a-z_]+'/g, '');
+                // Y la lista de los doce meses, tal cual (bloque de horas, días y meses)
+                texto = texto.replace("'gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol'", '');
             }
             expect(texto, `datos personales en ${f}`).not.toMatch(DATOS_PERSONALES);
         }

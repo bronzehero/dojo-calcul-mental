@@ -4090,12 +4090,12 @@
                 if (k === 'h') {
                     const altres = [...new Set([n % 10, n - 11, n - 13, n - 10])].filter(x => x >= 1 && x <= 12 && x !== n - 12).slice(0, 2);
                     return { ...base, bloc: 1, preg: `🕒 ${n}:00`, pregunta: 'Quina hora és?', bona: hora12(n), altres: altres.map(x => hora12(n).replace(/^\S+ \d+/, `${x === 1 ? 'La' : 'Les'} ${x}`)),
-                        veu: `El rellotge marca ${HORES_NOM[n]}. Quina hora és?`, veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}.`, solucio: `${n}:00 = ${hora12(n).toLowerCase()}`, h: n };
+                        veu: `El rellotge marca ${HORES_NOM[n]}. Quina hora és?`, veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}${n === 19 ? ' de la tarda' : ''}.`, solucio: `${n}:00 = ${hora12(n).toLowerCase()}`, h: n };
                 }
                 if (k === 'i') {
                     const altres = [10 + (n - 12), n + 1, n - 1].filter(x => x !== n && x > 12).slice(0, 2);
                     return { ...base, bloc: 1, preg: hora12(n), pregunta: 'Com ho veus al mòbil?', bona: `${n}:00`, altres: altres.map(x => `${x}:00`), veu: `Són ${HORES_NOM[n - 12]}, però no del matí. Com ho veus al mòbil?`,
-                        veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}.`, solucio: `${hora12(n)} = ${n}:00`, h: n };
+                        veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}${n === 19 ? ' de la tarda' : ''}.`, solucio: `${hora12(n)} = ${n}:00`, h: n };
                 }
                 if (k === 'm') {
                     const hh = Number(t.slice(0, 2)), mm = t.slice(2);
