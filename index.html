@@ -3945,12 +3945,12 @@
                 .filter((f, i, totes) => totes.findIndex(g => g.preg === f.preg) === i);
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
             const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
-            // ---------- LES BASES (des del 23/12): càlcul, hores-dies-mesos i anglès bàsic ----------
+            // ---------- LES BASES (des del 22/12): càlcul, hores-dies-mesos i anglès bàsic ----------
             // Sense exàmens, la missió és només bases; amb 1-2 blocs d'examen, la meitat; amb 3, un càlcul curt; amb més, res.
             // Cada habilitat té la seva capsa (0-5): bé i sense dubtar, puja i torna més tard; si falla, torna l'endemà.
             // Si una falla 2 dies seguits, no es repeteix igual: canvia la manera d'explicar-la (metode) i queda a les dades.
             // Només compta el primer intent del dia, abans de cap explicació: és el que de veritat recorda.
-            const BASES_DES_DE = '2026-12-23', BASES_TIPUS = ['calcul', 'temps', 'engbase'];
+            const BASES_DES_DE = '2026-12-22', BASES_TIPUS = ['calcul', 'temps', 'engbase'];
             const BASES_VELLES = ['sa2', 'angles', 'frases']; // el que substitueixen
             const BASES_N = { calcul: [14, 7, 5], temps: [8, 4], engbase: [10, 5] };
             const BASES_ESPERA = [1, 1, 2, 4, 8, 16]; // dies fins que torna a sortir, segons la capsa
@@ -4185,7 +4185,7 @@
             };
             const tocaProva = tipo => {
                 const p = leerTria(tipo).prova, dies = p ? diesEntre(p, hoy()) : 0;
-                return !p || dies >= 10 || (dies >= 6 && new Date(`${hoy()}T12:00:00`).getDay() === 0);
+                return !p || dies >= 10 || (dies >= 5 && new Date(`${hoy()}T12:00:00`).getDay() === 0);
             };
             // Barrejades, sense dues seguides amb el mateix resultat; l'ajuda dels dits no hi surt
             function itemsProva(tipo) {
@@ -5264,7 +5264,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-22';
+            const VERSIO_APP = '2026-12-22b';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';

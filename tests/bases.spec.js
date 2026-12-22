@@ -1,4 +1,4 @@
-// Les bases (des del 23/12): càlcul, hores-dies-mesos i anglès bàsic, amb capses, canvi de mètode i una prova fixa per mesurar
+// Les bases (des del 22/12): càlcul, hores-dies-mesos i anglès bàsic, amb capses, canvi de mètode i una prova fixa per mesurar
 const { test, expect, URL_APP, simularSupabase } = require('./ayudas');
 const PLAN_ACABAT = [1, 2, 3, 4, 5, 6].map(id => ({ id, fecha: '2026-01-01' })).concat([{ id: 10, fecha: '2026-10-21' }]);
 const EXTRES_FETES = [{ id: 102, fecha: '2026-10-16' }, { id: 103, fecha: '2026-10-17' }];
@@ -24,28 +24,28 @@ async function seguent(page, abans) {
 const tecleja = async (page, n) => { for (const c of String(n)) await page.click(`#keypad [data-key="${c}"], .keypad [data-key="${c}"]`); };
 
 test.describe('Les bases', () => {
-    test('el 22/12, com abans; el 23/12, càlcul, hores, English i paraules (sense múltiples i divisors)', async ({ page }) => {
-        await preparar(page, '2026-12-23');
+    test('des del 22/12, càlcul, hores, English i paraules (sense múltiples i divisors)', async ({ page }) => {
+        await preparar(page, '2026-12-22');
         await expect.poll(async () => (await pasos(page)).length).toBeGreaterThanOrEqual(3);
         const p = (await pasos(page)).join(' | ');
         ['Càlcul', 'Hores, dies i mesos', 'English', 'Paraules'].forEach(x => expect(p).toContain(x));
         expect(p).not.toContain('Múltiples');
         expect(p.match(/English/g)).toHaveLength(1);
     });
-    test('el 22/12 encara no hi són', async ({ page }) => {
-        await preparar(page, '2026-12-22');
+    test('el 21/12 encara no hi són', async ({ page }) => {
+        await preparar(page, '2026-12-21');
         await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(1);
         const p = (await pasos(page)).join(' | ');
         expect(p).toContain('Múltiples i divisors');
         expect(p).not.toContain('Càlcul');
     });
-    test('d\'una missió a mitges del 22/12 no en passen els blocs vells', async ({ page }) => {
-        const plan = { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 1, fecha: '2026-12-22', bloques: [{ tipo: 'sa2' }, { tipo: 'angles' }, { tipo: 'frases' }, { tipo: 'paraules' }] } };
-        await preparar(page, '2026-12-23', { plan });
+    test('d\'una missió a mitges del 21/12 no en passen els blocs vells', async ({ page }) => {
+        const plan = { hechas: PLAN_ACABAT, extras: EXTRES_FETES, enCurso: { id: 10, bloque: 1, fecha: '2026-12-21', bloques: [{ tipo: 'sa2' }, { tipo: 'angles' }, { tipo: 'frases' }, { tipo: 'paraules' }] } };
+        await preparar(page, '2026-12-22', { plan });
         await expect.poll(async () => (await pasos(page)).length).toBeGreaterThan(2);
         expect((await pasos(page)).join('|')).not.toContain('Múltiples');
     });
-    for (const dia of ['2026-12-23', '2026-12-27', '2027-01-04', '2027-01-08', '2027-01-20', '2027-02-15', '2027-05-10'])
+    for (const dia of ['2026-12-22', '2026-12-23', '2026-12-27', '2027-01-04', '2027-01-08', '2027-01-20', '2027-02-15', '2027-05-10'])
         test(`la missió del ${dia} sempre té mates, anglès i paraules`, async ({ page }) => {
             await preparar(page, dia);
             await expect.poll(async () => (await pasos(page)).join(' ')).toMatch(/Càlcul/);
