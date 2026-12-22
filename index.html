@@ -1113,6 +1113,27 @@
         .serie .boles { color: #f59e0b; font-size: 0.55em; max-width: 6.5em; line-height: 1.05; word-break: break-all; text-align: center; }
         .serie small { font-size: 0.4em; color: #6b21a8; font-weight: 700; margin-top: 0.3em; }
         /* Castellano: el texto corto, a la izquierda y legible; la viñeta, grande */
+        .op-base.op-cast-text .operation-text { font-size: 2.1rem; font-weight: 700; text-align: center; line-height: 1.35; }
+        .base-punts { display: inline-block; margin: 4px auto 8px; }
+        .base-punts .fila { display: flex; align-items: center; gap: 12px; margin: 5px 0; }
+        .base-punts .punts { display: inline-flex; gap: 6px; }
+        .base-punts i { width: 18px; height: 18px; border-radius: 50%; background: #8b5cf6; }
+        .base-punts .fila:nth-child(even) i { background: #f59ec4; }
+        .base-punts b { font-size: 1.4rem; min-width: 2ch; text-align: right; color: #3b2a5c; }
+        .base-germanes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0 8px; }
+        .base-germanes span:not(.signe), .base-qui > span { background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 10px; padding: 6px 12px; font-size: 1.3rem; }
+        .base-tira { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+        .base-tira span { display: flex; flex-direction: column; align-items: center; background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 8px; padding: 4px 0; }
+        .base-tira b { font-size: 1.15rem; color: #7c6a99; } .base-tira small { font-size: 1.25rem; font-weight: 800; color: #3b2a5c; }
+        .base-llista { display: grid; gap: 5px; grid-template-columns: repeat(3, 1fr); font-size: 1.1rem; }
+        .base-llista.dies { grid-template-columns: 1fr; max-width: 240px; margin: 0 auto; }
+        .base-llista span { background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 8px; padding: 3px 8px; }
+        .base-qui { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .base-families { display: grid; gap: 6px; }
+        .base-families div { display: flex; justify-content: space-between; align-items: center; background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 10px; padding: 6px 14px; font-size: 1.15rem; }
+        .base-families b { font-size: 1.4rem; }
+        .base-llista .de { border-color: #8b5cf6; border-width: 2px; }
+        .base-tira .bona, .base-llista .bona, .base-qui > .bona, .base-families .bona { background: #d1fae5; border: 2px solid #10b981; }
         .op-cast-text .operation-text { font-size: 1.45rem; font-weight: 600; line-height: 1.55; text-align: left; letter-spacing: 0.02em; }
         .op-cast-dibuix .operation-text { width: 100%; }
         .taller-senyal { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
@@ -1696,6 +1717,9 @@
                 tecno:   { nombre: 'Tecno per a l\'examen', icono: '💻', instr: "Repàs de l'examen de tecno del dijous: on és cada botó del Drive, dels Documents, de les Presentacions i del correu. Llegeixes què vols fer i tries com es fa. Si una no surt, et surt explicada. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'Vull que l\'amiga pugui canviar coses ➜ Editor', paso: () => 'Tecno per a l\'examen' },
                 bio:     { nombre: 'Bio per a l\'examen', icono: '🔬', instr: "Biologia, per a l'examen de dimarts: com treballen els científics. Llegeixes la pregunta i tries la bona entre tres. Si et va bé, digues la resposta en veu alta abans de tocar-la. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'Què és la variable dependent? ➜ El que observem o mesurem', paso: () => 'Bio per a l\'examen' },
                 socials: { nombre: 'Socials per a l\'examen', icono: '🌋', instr: "Socials, per a l'examen de dimarts: el relleu. Llegeixes la pregunta i tries la bona entre tres. Si et va bé, digues la resposta en veu alta abans de tocar-la. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Al teu ritme. Si no ho saps, prem «No ho sé».", ejemplo: 'On es nota més un terratrèmol? ➜ A l\'epicentre', paso: () => 'Socials per a l\'examen' },
+                calcul:  { nombre: 'Càlcul', icono: '🧮', instr: "Càlcul: taules, sumes i restes, barrejades. Mira bé el signe de cada una. Pots comptar amb els dits i dir-ho fluixet: ajuda molt. Si no ho saps, prem «No ho sé».", ejemplo: '5 × 4 ➜ escrius 20', paso: () => 'Càlcul' },
+                temps:   { nombre: 'Hores, dies i mesos', icono: '🕒', instr: "Les hores, els dies i els mesos. La pregunta te la llegeixo jo: escolta-la i tria. Si una no surt, veuràs com es fa.", ejemplo: '16:00 ➜ Les 4 de la tarda', paso: () => 'Hores, dies i mesos' },
+                engbase: { nombre: 'English', icono: '🇬🇧', instr: "Anglès, frases molt curtes. Mira qui és: ell, ella, nosaltres… Digues la frase fluixet i tria la paraula que hi va. Quan contestes, la sents sencera.", ejemplo: '👦 He ___ happy. ➜ is', paso: () => 'English' },
                 sa2:     { nombre: 'Múltiples i divisors', icono: '🔢', instr: "Mates del tema nou: múltiples i divisors. Cada pregunta es contesta amb una multiplicació de les taules. Llegeixes la pregunta i tries la bona. Si et va bé, digues la multiplicació en veu alta abans de tocar. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Quin és divisor de 56? ➜ 7, perquè 7 × 8 = 56', paso: () => 'Múltiples i divisors' },
                 musica:  { nombre: 'Música per a l\'examen', icono: '🎬', instr: "Música i cinema, per a l'examen del divendres 27: els inicis del cinema, les primeres pel·lícules, el vocabulari, les funcions de la música, el Foley, Menken i Newman. Ara la pregunta te la llegeixo jo: escolta-la sencera. Si vols, torna-la a escoltar amb el botó. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'Qui va fer la primera sessió de cinema? ➜ Els germans Lumière', paso: () => 'Música per a l\'examen' },
                 clima:   { nombre: 'Socials: els climes', icono: '🌦️', instr: "Socials, els climes de la Terra: el temps i el clima, les tres zones, cada clima amb el seu paisatge i el climograma. Com al vídeo. La pregunta te la llegeixo jo: escolta-la sencera. Quan acabi, llegeix les respostes i tria. Si una no surt, et surt explicada i, al final, la tornaràs a veure. Si no ho saps, prem «No ho sé».", ejemplo: 'La vegetació del clima tropical és… ➜ La sabana', paso: () => 'Socials: els climes' },
@@ -2782,6 +2806,7 @@
                 try { localStorage.setItem('dojo_' + clau, JSON.stringify(st)); } catch (e) { /* sense memòria, segueix igual */ }
             }
             function anotarTria(clau, it, ok) {
+                if (BASES_TIPUS.includes(clau)) return anotarBase(clau, it, ok);
                 if (clau === 'musica') anotarAny(it.fix, ok);
                 if (ok && it.fix && it.fix.torna) return;
                 const st = leerTria(clau);
@@ -2790,6 +2815,7 @@
                 guardarTria(clau, { ...st, falla });
             }
             function tornaTria(it) {
+                if (BASES_TIPUS.includes(it.tipo)) return tornaBase(it);
                 if (!sesion || !sesion.fijos || !it.fix || it.fix.torna) return;
                 sesion.fijos.push({ ...it.fix, torna: true });
                 sesion.total = sesion.fijos.length;
@@ -3093,7 +3119,7 @@
             }
             const htmlTaula = t => `<div class="titol">Taula del ${t}</div><div class="fila">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
                 .map(i => `<span><small>×${i}</small><b>${t * i}</b></span>`).join('')}</div>`;
-            const sa2Pendent = m => dojoNou(m) && hoy() >= SA2_DES_DE && !leerTria('sa2').pausa && itemsSa2().length > 0;
+            const sa2Pendent = m => dojoNou(m) && !basesActives() && hoy() >= SA2_DES_DE && !leerTria('sa2').pausa && itemsSa2().length > 0;
             const conSa2 = m => ({ ...m, bloques: [...m.bloques, { tipo: 'sa2' }] });
 
             // ---------- Anglès: la base (be, have got, com és) i l'email de la Unit 1 «All about me» (workbook, pàg. 8-15, foto 12/11) ----------
@@ -3377,7 +3403,7 @@
                 mostrarCorreccion('🌸 Gairebé! Fixa-t\'hi:', item.copia, `Has escrit: ${resposta}`);
                 mostrarPistaCorreccion();
             }
-            const anglesPendent = m => dojoNou(m) && hoy() >= ANGLES_DES_DE && !leerTria('angles').pausa && itemsAngles().length > 0;
+            const anglesPendent = m => dojoNou(m) && !basesActives() && hoy() >= ANGLES_DES_DE && !leerTria('angles').pausa && itemsAngles().length > 0;
             const conAngles = m => ({ ...m, bloques: [...m.bloques, { tipo: 'angles' }] });
 
             // ---------- MÚSICA I CINEMA · examen del 1r trimestre, divendres 27/11 (agenda i Classroom) ----------
@@ -3919,11 +3945,300 @@
                 .filter((f, i, totes) => totes.findIndex(g => g.preg === f.preg) === i);
             const catdifPendent = m => dojoNou(m) && hoy() >= CATDIF_DES_DE && hoy() <= CATDIF_FINS && !leerTria('catdif').pausa && itemsCatdif().length > 0;
             const conCatdif = m => ({ ...m, bloques: hoy() >= CATDIF_EMPENTA_DES_DE ? [{ tipo: 'catdif' }, ...m.bloques] : [...m.bloques, { tipo: 'catdif' }] });
-            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima'];
+            // ---------- LES BASES (des del 23/12): càlcul, hores-dies-mesos i anglès bàsic ----------
+            // Sense exàmens, la missió és només bases; amb 1-2 blocs d'examen, la meitat; amb 3, un càlcul curt; amb més, res.
+            // Cada habilitat té la seva capsa (0-5): bé i sense dubtar, puja i torna més tard; si falla, torna l'endemà.
+            // Si una falla 2 dies seguits, no es repeteix igual: canvia la manera d'explicar-la (metode) i queda a les dades.
+            // Només compta el primer intent del dia, abans de cap explicació: és el que de veritat recorda.
+            const BASES_DES_DE = '2026-12-23', BASES_TIPUS = ['calcul', 'temps', 'engbase'];
+            const BASES_VELLES = ['sa2', 'angles', 'frases']; // el que substitueixen
+            const BASES_N = { calcul: [14, 7, 5], temps: [8, 4], engbase: [10, 5] };
+            const BASES_ESPERA = [1, 1, 2, 4, 8, 16]; // dies fins que torna a sortir, segons la capsa
+            const BASES_LENT = { calcul: 4000, temps: 9000, engbase: 9000 }; // calcul: fins a la primera tecla
+            const basesActives = () => hoy() >= BASES_DES_DE;
+            const midaBase = (tipo, nExamens) => BASES_N[tipo][nExamens === 0 ? 0 : nExamens <= 2 ? 1 : nExamens === 3 ? 2 : 9] || 0;
+            const habsBase = clau => leerTria(clau).hab || {};
+
+            // Primer les que toquen (les que costen, davant), després noves per ordre i, si falten, les altres ja vistes
+            function triaHabilitats(habs, ids, n, maxNous) {
+                const vistes = ids.filter(i => habs[i]), noves = ids.filter(i => !habs[i]);
+                const toca = i => diesEntre(habs[i].v, hoy()) >= BASES_ESPERA[habs[i].c];
+                const perCapsa = l => shuffle(l).sort((a, b) => habs[a].c - habs[b].c);
+                const avui = perCapsa(vistes.filter(toca)), despres = perCapsa(vistes.filter(i => !toca(i)));
+                // Si ja n'hi ha moltes que no surten, avui res de nou
+                const encallades = avui.filter(i => habs[i].c === 0).length;
+                const k = !vistes.length ? n : encallades >= n / 2 ? 0 : Math.min(maxNous, noves.length);
+                const primer = [...avui.slice(0, n - k), ...noves.slice(0, k)];
+                return [...new Set([...primer, ...avui, ...(encallades >= n / 2 ? [] : noves.slice(0, maxNous * 2)), ...despres, ...noves])].slice(0, n);
+            }
+            function anotarBase(clau, it, ok) {
+                const f = it.fix;
+                if (enPrueba() || !f || !f.id || f.torna || f.rep) return;
+                const st = leerTria(clau), hab = st.hab || {}, h = hab[f.id] || { c: 0, mal: 0, m: f.m || 0 };
+                it.capsaAbans = h.c;
+                if (h.v === hoy()) return;
+                const ms = clau === 'calcul' && teclas.length ? teclas[0][0] : performance.now() - tInicio;
+                if (ok) { h.c = ms > BASES_LENT[clau] ? Math.max(1, h.c) : Math.min(5, h.c + 1); h.mal = 0; }
+                else {
+                    h.c = 0;
+                    if (!f.prova) h.mal++; // a la prova no se li ha explicat res: no compta contra el mètode
+                    if (h.mal >= 2) { h.m = (h.m + 1) % 3; h.mal = 0; }
+                }
+                h.v = hoy();
+                guardarTria(clau, { ...st, hab: { ...hab, [f.id]: h } });
+                // La sap d'entrada: la seva targeta ja no cal
+                if (ok && h.c >= 2 && sesion && sesion.fijos) {
+                    sesion.fijos = sesion.fijos.filter(x => !(x.previa && x.id === f.id));
+                    sesion.total = sesion.fijos.length;
+                }
+            }
+            // La que falla torna al cap de tres preguntes (no de seguida: que l'hagi de recordar)
+            function tornaBase(it) {
+                if (!sesion || !sesion.fijos || !it.fix || it.fix.torna || it.fix.prova) return;
+                const i = sesion.fijos.indexOf(it.fix);
+                sesion.fijos.splice(Math.min(i < 0 ? sesion.fijos.length : i + 4, sesion.fijos.length), 0, { ...it.fix, torna: true });
+                sesion.total = sesion.fijos.length;
+            }
+            const METODES_BASE = { calcul: ['dibuix', 'salts', 'germanes'], temps: ['tira', 'truc', 'moment'], engbase: ['taula', 'cantarella', 'catala'] };
+            const detallBase = it => {
+                const f = it.fix || {}, h = habsBase(it.tipo)[f.id];
+                return { hab: f.id, metode: METODES_BASE[it.tipo][f.m || 0], capsa: it.capsaAbans ?? (h ? h.c : 0), modo: it.modo, ...(f.torna ? { torna: true } : {}), ...(f.rep ? { rep: true } : {}), ...(f.prova ? { prova: true } : {}) };
+            };
+
+            // CÀLCUL. Dues taules en marxa alhora com a molt, entremig de les que ja sap; sumes i restes que passen del 10.
+            // m: per quina manera comença cada una (perquè es puguin comparar). imants: resultats que se li creuen, fora aquell dia.
+            const CALCUL_NOVES = [
+                { a: 3, b: 6, m: 0, imants: [24], salts: '2 × 6 = 12, i un 6 més: 18.', diccio: 'tres per sis, divuit' },
+                { a: 6, b: 9, m: 2, imants: [45, 36, 48, 56], salts: '10 × 6 = 60, i treu un 6: 54.', diccio: 'sis per nou, cinquanta-quatre' },
+                { a: 3, b: 8, m: 2, imants: [54, 42, 48, 56], salts: '2 × 8 = 16, i un 8 més: 24.', diccio: 'tres per vuit, vint-i-quatre' },
+                { a: 7, b: 9, m: 0, imants: [56, 36], salts: '10 × 7 = 70, i treu un 7: 63.', diccio: 'set per nou, seixanta-tres' },
+                { a: 4, b: 7, m: 0, imants: [24, 21], salts: '2 × 7 = 14, i el doble: 28.', diccio: 'quatre per set, vint-i-vuit' },
+                { a: 3, b: 9, m: 1, imants: [72, 18], salts: '10 × 3 = 30, i treu un 3: 27.', diccio: 'tres per nou, vint-i-set' },
+                { a: 3, b: 7, m: 0, imants: [24, 42], salts: '2 × 7 = 14, i un 7 més: 21.', diccio: 'tres per set, vint-i-u' },
+                { a: 6, b: 8, m: 2, imants: [54, 42, 24, 56], salts: '5 × 8 = 40, i un 8 més: 48.', diccio: 'sis per vuit, quaranta-vuit' },
+                { a: 5, b: 7, m: 1, imants: [30, 40], salts: '10 × 7 = 70, i la meitat: 35.', diccio: 'cinc per set, trenta-cinc' },
+                { a: 4, b: 8, m: 1, imants: [24, 16], salts: '2 × 8 = 16, i el doble: 32.', diccio: 'quatre per vuit, trenta-dos' },
+                { a: 3, b: 4, m: 1, imants: [24], salts: '2 × 4 = 8, i un 4 més: 12.', diccio: 'tres per quatre, dotze' }
+            ];
+            const CALCUL_SABUDES = [[2, 7], [5, 6], [7, 7], [4, 5], [9, 9], [2, 9], [6, 7], [5, 8], [7, 8], [3, 5], [8, 9], [2, 8], [4, 9], [5, 9], [4, 6], [2, 6], [8, 8], [6, 6], [4, 4], [3, 3], [5, 5]];
+            const CALCUL_SUMES = [[9, 7], [8, 5], [9, 9], [7, 6], [9, 4], [9, 8], [8, 7], [7, 5], [9, 6], [8, 6], [8, 8], [9, 5], [8, 4], [7, 4], [6, 5], [9, 3], [7, 7], [6, 6], [8, 3], [9, 2]];
+            const CALCUL_RESTES = [[12, 7], [11, 9], [14, 8], [13, 5], [17, 9], [11, 7], [15, 9], [16, 8], [13, 8], [12, 4], [14, 6], [11, 8], [17, 8], [15, 8], [12, 9], [16, 9], [13, 9], [11, 5], [14, 9], [12, 8],
+                [15, 7], [12, 5], [18, 9], [13, 6], [14, 7], [11, 6], [12, 6], [15, 6], [16, 7], [13, 7], [14, 5], [11, 4], [13, 4], [11, 3], [12, 3]];
+            const idFet = (a, b) => `x${Math.min(a, b)}x${Math.max(a, b)}`;
+            const novaDe = id => CALCUL_NOVES.find(f => idFet(f.a, f.b) === id);
+            function fitxaCalcul(signe, a, b, extra = {}) {
+                const r = signe === '×' ? a * b : signe === '+' ? a + b : a - b;
+                const id = signe === '×' ? idFet(a, b) : signe === '+' ? `s${Math.max(a, b)}+${Math.min(a, b)}` : `r${a}-${b}`;
+                const h = habsBase('calcul')[id], nova = signe === '×' && novaDe(id);
+                return { id, m: h ? h.m : nova ? nova.m : 1, bloc: signe === '×' ? 1 : signe === '+' ? 2 : 3, num: true, a, b, op: `${a} ${signe} ${b}`, preg: `${a} ${signe} ${b} = ?`,
+                    // L'ajuda dels dits, escrita fins que la resta surt dos dies
+                    titol: signe === '−' && (!h || h.c < 2) ? '🖐️ Compta endavant amb els dits' : '', bona: String(r), solucio: `${a} ${signe} ${b} = ${r}`,
+                    explica: signe === '−' ? trucPas10({ a, b })
+                        : signe === '+' ? `Comença pel gran, ${Math.max(a, b)}, i compta ${Math.min(a, b)} dits més: ${r}.` : nova ? nova.salts : `${a} × ${b} = ${r}`,
+                    ...(nova ? { diccio: nova.diccio } : {}), ...extra };
+            }
+            const girada = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+            function itemsCalcul(n = BASES_N.calcul[0]) {
+                const habs = habsBase('calcul');
+                const marxa = CALCUL_NOVES.filter(f => !(habs[idFet(f.a, f.b)] && habs[idFet(f.a, f.b)].c >= 3));
+                const A = marxa[0], B = n >= 14 ? marxa.slice(1).find(f => !A.imants.includes(f.a * f.b) && !f.imants.includes(A.a * A.b)) : null;
+                const actives = [A, B].filter(Boolean), fora = new Set(actives.flatMap(f => [...f.imants, f.a * f.b]));
+                const idsTaula = [...CALCUL_SABUDES, ...CALCUL_NOVES.filter(f => !marxa.includes(f)).map(f => [f.a, f.b])].filter(([a, b]) => !fora.has(a * b)).map(([a, b]) => idFet(a, b));
+                const nS = n >= 14 ? 2 : 1, nR = n >= 14 ? 3 : n >= 7 ? 2 : 1;
+                const taules = triaHabilitats(habs, idsTaula, n, 2).map(id => fitxaCalcul('×', ...girada(...id.slice(1).split('x').map(Number))));
+                const sumes = triaHabilitats(habs, CALCUL_SUMES.map(([a, b]) => `s${a}+${b}`), nS, 1).map(id => fitxaCalcul('+', ...girada(...id.slice(1).split('+').map(Number))));
+                const restes = triaHabilitats(habs, CALCUL_RESTES.map(([a, b]) => `r${a}-${b}`), nR, 1).map(id => fitxaCalcul('−', ...id.slice(1).split('-').map(Number)));
+                // En fred (el que recorda d'un altre dia) → la targeta → i dues vegades més, cada cop més separades
+                const fred = f => fitxaCalcul('×', f.a, f.b), rep = f => fitxaCalcul('×', f.b, f.a, { rep: true });
+                const targeta = f => ({ ...fitxaCalcul('×', f.a, f.b), previa: true });
+                const t = () => taules.shift(), s = () => sumes.shift(), r = () => restes.shift();
+                const ordre = !A ? [t(), s(), r(), t(), t(), r(), s(), t(), t(), r(), t(), t(), t(), t()].slice(0, n)
+                    : n >= 14 ? [t(), fred(A), targeta(A), t(), rep(A), s(), r(), ...(B ? [fred(B), targeta(B)] : [t()]), t(), rep(A), r(), s(), B ? rep(B) : t(), t(), r()]
+                    : n >= 7 ? [t(), fred(A), targeta(A), s(), rep(A), r(), t(), r()] : [t(), fred(A), targeta(A), r(), rep(A), s()];
+                return ordre.filter(Boolean);
+            }
+            function dibuixCalcul(f) {
+                if (f.bloc !== 1 || !novaDe(f.id)) return '';
+                const { a, b } = novaDe(f.id), r = a * b, m = METODES_BASE.calcul[f.m];
+                if (m === 'germanes') return `<div class="base-germanes">${[`${a} × ${b} = ${r}`, `${b} × ${a} = ${r}`, `${r} = ${a} × ${b}`].map(t => `<span>${htmlOperacion(t)}</span>`).join('')}</div><div>Són la mateixa. Digues-les fluixet.</div>`;
+                if (m !== 'dibuix') return '';
+                return `<div class="base-punts">${Array.from({ length: a }, (_, i) => `<div class="fila"><span class="punts">${'<i></i>'.repeat(b)}</span><b>${b * (i + 1)}</b></div>`).join('')}</div><div>${a} files de ${b}.</div>`;
+            }
+
+            // HORES, DIES I MESOS
+            const HORES_NOM = ['', 'la una', 'les dues', 'les tres', 'les quatre', 'les cinc', 'les sis', 'les set', 'les vuit', 'les nou', 'les deu', 'les onze', 'les dotze',
+                'les tretze', 'les catorze', 'les quinze', 'les setze', 'les disset', 'les divuit', 'les dinou', 'les vint', 'les vint-i-una', 'les vint-i-dues', 'les vint-i-tres'];
+            const HORES_TRUC = { 20: "Les 20 són les 8 del vespre.", 21: "Les 21 són les 9: a sopar.", 22: "Les 22 són les 10: a dormir.", 23: "Les 23 són les 11: falta una hora per a mitjanit." };
+            const HORES_MOMENT = { 13: '🍝 Falta poc per dinar', 14: '🍽️ Hora de dinar', 15: '🛋️ Just després de dinar', 16: '☀️ Mitja tarda', 17: '🥪 Hora de berenar', 18: '🌇 Acaba la tarda',
+                19: '🌆 Aviat, el sopar', 20: '📺 El vespre', 21: '🍲 Hora de sopar', 22: '🛏️ Hora de dormir', 23: '🌙 Ja és ben fosc' };
+            const DIES = ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'];
+            const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+            const deMes = m => /^[ao]/.test(m) ? `d'${m}` : `de ${m}`;
+            const majus = t => t.charAt(0).toUpperCase() + t.slice(1);
+            const hora12 = (h, min = '') => `${h === 13 ? 'La' : 'Les'} ${h - 12}${min ? ':' + min : ''} ${h < 20 ? 'de la tarda' : h === 20 ? 'del vespre' : 'de la nit'}`;
+            const ordreTemps = (() => {
+                const hores = [...[15, 20, 17, 22, 14, 19, 13, 21, 16, 18, 23].map(h => `h${h}`), ...[17, 15, 21, 18, 14, 22, 16, 20, 19].map(h => `i${h}`), ...['1530', '2015', '1745', '2130', '1610'].map(x => `m${x}`), 'q15+2', 'q17+3', 'q14+4', 'q18+2'];
+                const dies = [1, 4, 2, 6, 3, 0, 5].flatMap(d => [`dp${d}`, `da${(d + 3) % 7}`]);
+                const mesos = [3, 7, 0, 9, 5, 1, 10, 6, 2, 8, 4, 11].flatMap((m, i) => [`mn${(m + 4) % 12}`, `mp${m}`, ...(i % 2 ? [`ma${m}`] : [])]);
+                const out = [];
+                for (let i = 0; out.length < hores.length + dies.length + mesos.length; i++) [hores, mesos, dies].forEach(l => { if (l[i]) out.push(l[i]); });
+                return out;
+            })();
+            function fitxaTemps(id) {
+                const h = habsBase('temps')[id], base = { id, m: h ? h.m : 0 };
+                const t = id.replace(/^\D+/, ''), k = id.match(/^\D+/)[0], n = Number(t);
+                if (k === 'h') {
+                    const altres = [...new Set([n % 10, n - 11, n - 13, n - 10])].filter(x => x >= 1 && x <= 12 && x !== n - 12).slice(0, 2);
+                    return { ...base, bloc: 1, preg: `🕒 ${n}:00`, pregunta: 'Quina hora és?', bona: hora12(n), altres: altres.map(x => hora12(n).replace(/^\S+ \d+/, `${x === 1 ? 'La' : 'Les'} ${x}`)),
+                        veu: `El rellotge marca ${HORES_NOM[n]}. Quina hora és?`, veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}.`, solucio: `${n}:00 = ${hora12(n).toLowerCase()}`, h: n };
+                }
+                if (k === 'i') {
+                    const altres = [10 + (n - 12), n + 1, n - 1].filter(x => x !== n && x > 12).slice(0, 2);
+                    return { ...base, bloc: 1, preg: hora12(n), pregunta: 'Com ho veus al mòbil?', bona: `${n}:00`, altres: altres.map(x => `${x}:00`), veu: `Són ${HORES_NOM[n - 12]}, però no del matí. Com ho veus al mòbil?`,
+                        veuBona: `${majus(HORES_NOM[n])} són ${HORES_NOM[n - 12]}.`, solucio: `${hora12(n)} = ${n}:00`, h: n };
+                }
+                if (k === 'm') {
+                    const hh = Number(t.slice(0, 2)), mm = t.slice(2);
+                    return { ...base, bloc: 1, preg: `🕒 ${hh}:${mm}`, pregunta: 'Quina hora és?', bona: hora12(hh, mm), altres: [hora12(hh, mm).replace(/\d+:/, `${hh - 11}:`), hora12(hh, mm).replace(/\d+:/, `${hh % 10 === hh - 12 ? hh - 13 : hh % 10}:`)],
+                        veu: 'Mira el rellotge. Primer, les hores. Quina hora és?', veuBona: `${majus(HORES_NOM[hh])} són ${HORES_NOM[hh - 12]}.`, solucio: `${hh}:${mm} = ${hora12(hh, mm).toLowerCase()}`, h: hh };
+                }
+                if (k === 'q') {
+                    const [hh, mes] = t.split('+').map(Number);
+                    return { ...base, bloc: 4, preg: `Són les ${hh}:00. D'aquí a ${mes} hores seran…`, pregunta: 'Quina hora serà?', bona: `${hh + mes}:00`, altres: [`${hh + mes + 1}:00`, `${hh - mes}:00`],
+                        veu: `Són ${HORES_NOM[hh]}. Quina hora serà d'aquí a ${['', '', 'dues', 'tres', 'quatre'][mes]} hores?`, veuBona: `Seran ${HORES_NOM[hh + mes]}.`, solucio: `${hh}:00 i ${mes} hores més = ${hh + mes}:00`, h: hh + mes };
+                }
+                const mes = k[0] === 'm', L = mes ? MESOS : DIES, N = L.length, nom = mes ? 'mes' : 'dia';
+                if (k === 'mn') return { ...base, bloc: 3, preg: `Quin mes és el número ${n + 1}?`, pregunta: 'Quin mes és?', bona: L[n], altres: shuffle([L[(n + 1) % N], L[(n + N - 1) % N]]), veu: `Quin mes és el número ${n + 1}?`,
+                    veuBona: `El número ${n + 1} és ${L[n]}.`, solucio: `${n + 1} = ${L[n]}`, llista: 'mesos', de: n, a: n };
+                const post = k[1] === 'p', bo = (n + (post ? 1 : N - 1)) % N, contrari = (n + (post ? N - 1 : 1)) % N, tercer = (n + (post ? 2 : N - 2)) % N;
+                const preg = `Quin ${nom} ve ${post ? 'després' : 'abans'} ${mes ? deMes(L[n]) : `de ${L[n]}`}?`;
+                return { ...base, bloc: mes ? 3 : 2, preg, pregunta: post ? 'Després ➜' : '⬅ Abans', bona: L[bo], altres: [L[contrari], L[tercer]], veu: preg,
+                    veuBona: post ? `${majus(L[n])}, ${L[bo]}.` : `${majus(L[bo])}, ${L[n]}.`, solucio: post ? `${L[n]} ➜ ${L[bo]}` : `${L[bo]} ➜ ${L[n]}`, llista: mes ? 'mesos' : 'dies', de: n, a: bo };
+            }
+            const itemsTemps = (n = BASES_N.temps[0]) => shuffle(triaHabilitats(habsBase('temps'), ordreTemps, n, 3)).map(fitxaTemps);
+            function dibuixTemps(f) {
+                if (f.llista) {
+                    const L = f.llista === 'mesos' ? MESOS : DIES;
+                    return `<div class="base-llista ${f.llista}">${L.map((x, i) => `<span class="${i === f.a ? 'bona' : i === f.de ? 'de' : ''}">${f.llista === 'mesos' ? `<small>${i + 1}</small> ` : ''}${x}</span>`).join('')}</div>`;
+                }
+                const m = METODES_BASE.temps[f.m];
+                if (m === 'truc') return `<div>${HORES_TRUC[f.h] || `Treu 2 de l'última xifra: ${f.h} ➜ ${f.h % 10} − 2 = ${f.h - 12}.`}</div>`;
+                if (m === 'moment') return `<div>${HORES_MOMENT[f.h]}: les ${f.h} i ${f.h === 13 ? 'la' : 'les'} ${f.h - 12} són la mateixa hora.</div>`;
+                return `<div class="base-tira">${[13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].map(x => `<span class="${x === f.h ? 'bona' : ''}"><b>${x}</b><small>${x - 12}</small></span>`).join('')}</div>`;
+            }
+
+            // ENGLISH, LA BASE: qui és (he, she…), am / is / are, was / were i has / have. Cada dia una frase diferent de la mateixa habilitat.
+            const ENG_QUI = { I: ['🙋‍♀️', 'jo', 'am', 'was', 'have'], you: ['👉', 'tu', 'are', 'were', 'have'], he: ['👦', 'ell', 'is', 'was', 'has'], she: ['👧', 'ella', 'is', 'was', 'has'],
+                it: ['🐶', 'un animal o una cosa', 'is', 'was', 'has'], we: ['👯‍♀️', 'nosaltres', 'are', 'were', 'have'], they: ['👫', 'ells', 'are', 'were', 'have'] };
+            const ENG_CA = { am: 'soc / estic', is: 'és / està', are: 'som / sou / són', was: 'era / estava', were: 'érem / eren', has: 'té', have: 'tinc / tenim / tenen' };
+            const ENG_NOMS = { 'My sister': 'she', 'My brother': 'he', 'My friends': 'they', 'The dog': 'it' };
+            const ENG_COM = ['tired', 'at home', 'happy', 'cold', 'in the kitchen'];
+            const ENG_TE = ['a dog', 'long hair', 'blue eyes'];
+            const ENG_SEU = { 'his-name': ['👦', '___ name is Tom.', 'His', ['Her', "He's"]], 'her-name': ['👧', '___ name is Anna.', 'Her', ['His', "She's"]], 'hes-tall': ['👦', '___ tall.', "He's", ['His', 'Her']],
+                'shes-tall': ['👧', '___ tall.', "She's", ['Her', 'His']], 'his-eyes': ['👦', '___ eyes are green.', 'His', ['Her', "He's"]], 'her-hair': ['👧', '___ hair is long.', 'Her', ['His', "She's"]] };
+            const ordreEng = (() => {
+                const qui = ['she', 'he', 'they', 'we', 'I', 'it', 'you'], noms = Object.keys(ENG_NOMS);
+                const l = [[...qui.map(q => `p:${q}`), ...Object.keys(ENG_SEU).map(x => `s:${x}`)], [...['she', 'we', 'I', 'they', 'he', 'you', 'it'].map(q => `w:${q}`), ...noms.map(q => `w:${q}`)],
+                    [...['they', 'I', 'he', 'we', 'she', 'it', 'you'].map(q => `b:${q}`), ...noms.map(q => `b:${q}`), ...['she', 'I', 'he', 'they', 'we'].map(q => `h:${q}`)]];
+                const out = [];
+                for (let i = 0; i < 20; i++) l.forEach(x => { if (x[i]) out.push(x[i]); });
+                return out;
+            })();
+            const engFrase = (k, q, com) => {
+                const p = ENG_NOMS[q] || q, forma = ENG_QUI[p][{ b: 2, w: 3, h: 4 }[k]], S = majus(q);
+                return k === 'w' ? [`Yesterday, ${q === 'I' || ENG_NOMS[q] ? q.replace(/^(My|The)/, x => x.toLowerCase()) : q} `, forma, ` ${com}.`] : k === 'b' ? [`${S} `, forma, ` ${com}.`] : [`${S} `, forma, ` got ${com}.`];
+            };
+            function fitxaEng(id) {
+                const [k, q] = id.split(':'), h = habsBase('engbase')[id], base = { id, m: h ? h.m : 0 };
+                if (k === 'p') {
+                    const altres = { she: ['he', 'it'], he: ['she', 'they'], they: ['we', 'he'], we: ['they', 'you'], I: ['you', 'he'], it: ['he', 'they'], you: ['I', 'we'] }[q];
+                    return { ...base, bloc: 1, preg: `${ENG_QUI[q][0]} ${ENG_QUI[q][1]}`, pregunta: 'Com es diu en anglès?', bona: q, altres, veu: `[en] ${majus(q)}.`, solucio: `${ENG_QUI[q][1]} = ${q}`, qui: q };
+                }
+                if (k === 's') {
+                    const [emoji, frase, bona, altres] = ENG_SEU[q];
+                    return { ...base, bloc: 4, preg: `${emoji} ${frase}`, pregunta: 'Quina hi va?', bona, altres, veu: `[en] ${frase.replace('___', bona)}`, solucio: frase.replace('___', bona), seu: bona };
+                }
+                const p = ENG_NOMS[q] || q, com = shuffle(k === 'h' ? ENG_TE : ENG_COM)[0], [ab, forma, de] = engFrase(k, q, com);
+                const altres = k === 'b' ? ['am', 'is', 'are'].filter(x => x !== forma) : k === 'w' ? [forma === 'was' ? 'were' : 'was', ENG_QUI[p][2]] : [forma === 'has' ? 'have' : 'has', ENG_QUI[p][2]];
+                // El dibuix de qui és, fins que surt dos dies
+                return { ...base, bloc: { b: 2, w: 3, h: 5 }[k], preg: `${h && h.c >= 2 ? '' : ENG_QUI[p][0] + ' '}${ab}___${de}`, pregunta: k === 'w' ? '⏪ Ahir' : k === 'b' ? '⏺️ Ara' : 'Què té?', bona: forma, altres,
+                    veu: `[en] ${ab}${forma}${de}`, solucio: ab + forma + de, qui: p, col: k };
+            }
+            const itemsEngbase = (n = BASES_N.engbase[0]) => shuffle(triaHabilitats(habsBase('engbase'), ordreEng, n, 3)).map(fitxaEng);
+            const ENG_CANTARELLA = { b: '[en] I am. You are. He is. She is. It is. We are. They are.', w: '[en] I was. You were. He was. She was. It was. We were. They were.', h: '[en] I have got. You have got. He has got. She has got. It has got. We have got. They have got.' };
+            function dibuixEng(f) {
+                if (f.seu) return `<div>${{ His: "👦 his = d'ell", Her: "👧 her = d'ella", "He's": "👦 he's = he is: ell és", "She's": "👧 she's = she is: ella és" }[f.seu]}</div>`;
+                if (!f.col) return `<div class="base-qui">${Object.entries(ENG_QUI).map(([q, x]) => `<span class="${q === f.qui ? 'bona' : ''}">${x[0]} <b>${q}</b></span>`).join('')}</div>`;
+                if (METODES_BASE.engbase[f.m] === 'catala') return `<div>${escaparHtml(f.bona)} = ${ENG_CA[f.bona]}</div>`;
+                if (METODES_BASE.engbase[f.m] === 'cantarella') return `<div>🎵 ${escaparHtml(ENG_CANTARELLA[f.col].slice(5))}</div><div>Digues-la amb la veu, amb ritme.</div>`;
+                const i = { b: 2, w: 3, h: 4 }[f.col], formes = [...new Set(Object.values(ENG_QUI).map(x => x[i]))];
+                return `<div class="base-families">${formes.map(w => `<div class="${w === f.bona ? 'bona' : ''}"><span>${Object.keys(ENG_QUI).filter(q => ENG_QUI[q][i] === w).join(' · ')}</span><b>${w}</b></div>`).join('')}</div>`;
+            }
+
+            // LA PROVA: sempre les mateixes, sense ajudes, sense targeta i sense dir si està bé. El primer dia és el punt de sortida;
+            // després, els diumenges. A càlcul hi ha les 11 taules noves, també les que encara no s'entrenen: si pugen les
+            // entrenades i les altres no, és el mètode i no el pas dels dies.
+            const PROVA_BASES = {
+                calcul: () => [...CALCUL_NOVES.map(f => fitxaCalcul('×', f.a, f.b)), ...[[9, 7], [8, 5]].map(x => fitxaCalcul('+', ...x)), ...[[12, 7], [11, 9], [13, 5], [16, 8]].map(x => fitxaCalcul('−', ...x))],
+                temps: () => ['h15', 'h20', 'h17', 'i18', 'dp2', 'da4', 'mn7', 'mp3', 'ma9'].map(fitxaTemps),
+                engbase: () => ['p:she', 'p:they', 'w:she', 'w:we', 'w:they', 'b:he', 'b:we', 'h:she', 's:his-name'].map(fitxaEng)
+            };
+            const tocaProva = tipo => {
+                const p = leerTria(tipo).prova, dies = p ? diesEntre(p, hoy()) : 0;
+                return !p || dies >= 10 || (dies >= 6 && new Date(`${hoy()}T12:00:00`).getDay() === 0);
+            };
+            // Barrejades, sense dues seguides amb el mateix resultat; l'ajuda dels dits no hi surt
+            function itemsProva(tipo) {
+                let l = [];
+                for (let i = 0; i < 40; i++) { l = shuffle(PROVA_BASES[tipo]()); if (l.every((x, j) => !j || x.bona !== l[j - 1].bona)) break; }
+                return l.map(x => ({ ...x, prova: true, ...(x.num ? { titol: '' } : {}) }));
+            }
+            const itemsBase = (tipo, n, prova) => prova ? itemsProva(tipo) : ({ calcul: itemsCalcul, temps: itemsTemps, engbase: itemsEngbase }[tipo])(n);
+            const PROVA_INSTR = "Avui, una prova curta per saber què practicarem. No et diré si està bé o no: contesta tranquil·la, i si no ho saps, prem «No ho sé».";
+            // A la prova, ni bé ni malament: apuntada i la següent
+            function seguimProva() {
+                document.getElementById('tema1-panel').hidden = true;
+                document.getElementById('btn-no-ho-se').hidden = true;
+                keypad.style.display = 'none';
+                opFeedbackEl.innerHTML = '<div class="celebrate-text">Apuntada 👍</div>';
+                setTimeout(siguienteItem, 500);
+            }
+            function tancarProva(b) {
+                if (b.prova && !enPrueba()) guardarTria(b.tipo, { ...leerTria(b.tipo), prova: hoy() });
+            }
+            const veuBase = f => f.diccio || (f.col && METODES_BASE.engbase[f.m] === 'cantarella' ? ENG_CANTARELLA[f.col] : f.veuBona || (f.veu && f.veu.startsWith('[en]') ? f.veu : null));
+            const htmlExplicaBase = it => {
+                const f = it.fix, d = it.tipo === 'calcul' ? dibuixCalcul(f) : it.tipo === 'temps' ? dibuixTemps(f) : dibuixEng(f);
+                return d || escaparHtml(f.explica || '');
+            };
+            function conBases(m, t) {
+                const nExamens = t.bloques.filter(b => BLOCS_EXAMEN.includes(b.tipo)).length;
+                const bases = BASES_TIPUS.map(tipo => ({ tipo, n: midaBase(tipo, nExamens) })).filter(b => b.n > 0 && !leerTria(b.tipo).pausa)
+                    .map(b => nExamens < 3 && tocaProva(b.tipo) ? { ...b, prova: true } : b);
+                return { ...t, bloques: [...t.bloques, ...bases] };
+            }
+            window.__itemsBase = (tipo, n, prova) => itemsBase(tipo, n, prova);
+            window.__midaBase = midaBase;
+            window.__bancBase = () => ({ temps: ordreTemps.map(fitxaTemps), engbase: ordreEng.map(fitxaEng), calcul: [...CALCUL_NOVES.map(f => fitxaCalcul('×', f.a, f.b)), ...CALCUL_SUMES.map(x => fitxaCalcul('+', ...x)), ...CALCUL_RESTES.map(x => fitxaCalcul('−', ...x))] });
+            function textosBases() {
+                const t = ordreTemps.map(fitxaTemps).flatMap(f => [f.veu, f.veuBona]);
+                CALCUL_NOVES.forEach(f => t.push(f.diccio));
+                t.push(...Object.values(ENG_CANTARELLA));
+                ordreEng.forEach(id => {
+                    const [k, q] = id.split(':');
+                    if (k === 'p' || k === 's') t.push(fitxaEng(id).veu);
+                    else (k === 'h' ? ENG_TE : ENG_COM).forEach(com => t.push('[en] ' + engFrase(k, q, com).join('')));
+                });
+                const bases = { ...ENTRENAMENT, bloques: BASES_TIPUS.map(tipo => ({ tipo, n: midaBase(tipo, 0) })) };
+                t.push(fraseMision(bases), fraseMision(conParaules(bases)), PROVA_INSTR);
+                return t;
+            }
+
+            const TRIA_TIPUS = ['sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', ...BASES_TIPUS];
             // Papà (24/11): als tests de triar no arriba a llegir la pregunta i endevina; oral, amb ell, les sap.
             // Des del 24/11 la pregunta sona sola, les respostes es poden tocar quan acaba i «Torna-la a escoltar» la repeteix.
             // Cada bloc nou de triar en català s'afegeix aquí (i les preguntes, a __textosVeu).
-            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif', 'taller', 'clima'];
+            const LLEGIR_PREG_DES_DE = '2026-11-24', LLEGIR_PREG_TIPUS = ['musica', 'sa2', 'catdif', 'taller', 'clima', 'temps'];
             // 28/11 (papà: «sí»): fins a l'examen d'anglès (dl. 30/11, 8:00) la pregunta d'anglès també sona; després, com abans
             // (la llegeix ella fluixet i, en contestar, sent la frase sencera).
             const ANGLES_LLEGIR = ['2026-11-28', '2026-11-30']; // l'examen va passar al dt. 1/12
@@ -4038,7 +4353,7 @@
                 st.s[f.id] = e;
                 guardarFrases(st);
             }
-            const frasesPendent = m => dojoNou(m) && hoy() >= FRASES_DES_DE && !leerFrases().pausa && itemsFrases().length > 0;
+            const frasesPendent = m => dojoNou(m) && !basesActives() && hoy() >= FRASES_DES_DE && !leerFrases().pausa && itemsFrases().length > 0;
             const conFrases = m => ({ ...m, bloques: [...m.bloques, { tipo: 'frases' }] });
             const parlarFrase = it => hablar(it.mode === 'escolta' ? veuFraseEn(it.f) : it.f.ca);
             function pintarFrase() {
@@ -4949,7 +5264,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-09';
+            const VERSIO_APP = '2026-12-22';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -5127,13 +5442,14 @@
             window.__parensActual = () => item && item.tipo === 'parens' ? { n: item.idx, modo: item.modo, esperado: item.esperado, format: item.format || null, opcions: item.opcions || null } : null;
             window.__xifraActual = () => item && ['xifra', 'sentir'].includes(item.tipo) ? { esperado: item.esperado, opcions: item.opcions.map(o => o.codi), n: item.n } : null;
 
-            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null, img: (item.fix && item.fix.img) || null } : null;
+            window.__tema1Actual = () => item && ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo) ? { modo: item.modo, texto: item.texto, esperado: item.esperado, opcions: item.opcions || null, veuPreg: item.veuPreg || null, taula: item.taula || null, img: (item.fix && item.fix.img) || null } : null;
             window.__textosVeu = () => {
                 const t = new Set(Object.values(TIPOS).filter(x => x.instr).map(x => x.voz || x.instr));
                 ROMANS_ESCALA.forEach(e => t.add(e.veu));
                 t.add(TEMA1_EXAMEN_INFO.instr);
                 t.add(TEMA1_ULTIM_INFO.instr);
                 t.add(SA2_INFO_CONSTRUEIX.instr);
+                textosBases().forEach(x => t.add(x));
                 [...ACCENT_ON_SEMPRE, ...ACCENT_ON, ...ACCENT_NO].forEach(x => t.add(veuAccent(x)));
                 t.add(ACCENT_LLEGEIX_VEU);
                 t.add(PAS10_DITS);
@@ -5392,7 +5708,7 @@
             // 18/11 (papà): el castellà de la U2 surt també de la missió que va quedar a mitges (la va parar just al castellà).
             // Es treu de la llista guardada i el número de bloc es corregeix perquè continuï on toca.
             function treuBlocsRetirats(p) {
-                const BLOCS_RETIRATS = ['castu2', 'clima'];
+                const BLOCS_RETIRATS = ['castu2', 'clima', ...(basesActives() ? BASES_VELLES : [])];
                 const ec = p.enCurso;
                 if (!ec || !Array.isArray(ec.bloques) || !ec.bloques.some(b => BLOCS_RETIRATS.includes(b.tipo))) return p;
                 const abans = ec.bloques.slice(0, ec.bloque || 0).filter(b => BLOCS_RETIRATS.includes(b.tipo)).length;
@@ -5490,6 +5806,7 @@
                 if (catdifPendent(m)) t = conCatdif(t);
                 if (musicaPendent(m)) t = conMusica(t);
                 // Des del 13/11, el laboratori i les paraules només els dies amb poca feina (menys de 3 blocs d'examen)
+                if (dojoNou(m) && basesActives()) t = conBases(m, t);
                 const pocaFeina = !dojoNou(m) || t.bloques.filter(b => BLOCS_EXAMEN.includes(b.tipo)).length < 3;
                 // 14-15/11, les paraules del dictat de castellà (examen el 16/11) hi van sempre; el 16/11, les de l'anglès (redacció el 17/11)
                 if ((pocaFeina || tandaAvui(hoy())) && paraulesPendents(m)) t = conParaules(t);
@@ -5599,6 +5916,7 @@
                 if (b.tipo === 'tema1' && hoy() === TEMA1_ULTIM_DIA) return { ...TIPOS.tema1, ...TEMA1_ULTIM_INFO };
                 if (b.tipo === 'tema1' && setmanaExamenMates()) return { ...TIPOS.tema1, ...TEMA1_EXAMEN_INFO };
                 if (b.tipo === 'lab' && !leerLab().prova) return LAB_INFO_PROVA;
+                if (b.prova) return { ...TIPOS[b.tipo], instr: PROVA_INSTR, clauVeu: 'prova-bases' };
                 if (b.tipo === 'sa2' && sa2Construeix()) return SA2_INFO_CONSTRUEIX;
                 if (b.tipo !== 'grafia') return TIPOS[b.tipo];
                 // Igual que l'enunciat de l'examen; el color només ajuda a trobar-ho al full
@@ -5826,6 +6144,8 @@
                     sesion.fijos = itemsSocials();
                 } else if (b.tipo === 'bio') {
                     sesion.fijos = itemsBio();
+                } else if (BASES_TIPUS.includes(b.tipo)) {
+                    sesion.fijos = itemsBase(b.tipo, b.n, b.prova);
                 } else if (b.tipo === 'sa2') {
                     sesion.fijos = itemsSa2();
                 } else if (b.tipo === 'angles') {
@@ -6253,16 +6573,18 @@
                 }
                 if (TRIA_TIPUS.includes(tipo)) {
                     const x = sesion.fijos[sesion.hechos];
+                    // Bases: la targeta de la taula que s'aprèn
+                    if (x.previa) return { tipo, modo: 'previa', previa: true, texto: x.op, html: htmlOperacion(x.op), clave: `previa:${x.op}`, esperado: x.bona, preg: '', opcions: null, solucio: x.solucio, explica: x.explica, fix: x };
                     // SA2 des del 21/11: el múltiple i el divisor, construïts amb la taula i escrits amb el teclat
                     if (x.num) return { tipo, modo: `bloc${x.bloc}`, texto: x.op, html: (x.img ? htmlSenyal(x) : '') + htmlOperacion(x.op), sensIgual: !!x.sensIgual,
                         // Les mesures: fins a 4 xifres, que el 100 (el que va posar a l'examen de prova) no es quedi en un 10 que compta com a bé
                         ...(tipo === 'taller' ? { veu: x.veu, maxXifres: 4 } : {}),
                         clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona, preg: x.titol, opcions: null, solucio: x.solucio,
-                        explica: x.explica, diu: x.diu, fix: x, taula: sa2Taula(x) };
+                        explica: x.explica, diu: x.diu, fix: x, taula: tipo === 'calcul' ? null : sa2Taula(x) };
                     return { tipo, modo: `bloc${x.bloc}`, texto: x.preg, ...(x.img ? { html: htmlSenyal(x) } : {}), clave: `${tipo}:${x.preg.slice(0, 40)}`, esperado: x.bona,
-                        preg: tipo === 'angles' && (x.bloc === 3 || (x.bloc === 5 && !x.preg.endsWith(':'))) ? 'Com s\'escriu en anglès?'
+                        preg: x.pregunta ? x.pregunta : tipo === 'angles' && (x.bloc === 3 || (x.bloc === 5 && !x.preg.endsWith(':'))) ? 'Com s\'escriu en anglès?'
                             : tipo === 'angles' && x.bloc >= 4 ? 'Quina està bé?' : x.img ? x.veu : 'Quina és la bona?',
-                        opcions: shuffle([x.bona, ...x.altres]), solucio: x.bona, explica: x.explica, veu: x.veu, fix: x,
+                        opcions: shuffle([x.bona, ...x.altres]), solucio: BASES_TIPUS.includes(tipo) ? x.solucio : x.bona, explica: x.explica, veu: x.veu, fix: x,
                         veuPreg: llegeixPregunta(tipo) ? (tipo === 'angles' ? veuPregAngles(x.preg) : (x.veu || x.preg)) : null, escoltat: 0 };
                 }
                 if (tipo === 'bio') {
@@ -6309,6 +6631,7 @@
                     else if (bloqueActual().tipo === 'lab' && sesion.labProva) { tancarLab(); mostrarRepas(); }
                     else {
                         if (bloqueActual().tipo === 'paraules') tancarParaules();
+                        tancarProva(bloqueActual());
                         if (bloqueActual().tipo === 'lab') tancarLab();
                         finBloque();
                     }
@@ -6321,9 +6644,9 @@
                 teclas = [];
                 oralRespuesta = null;
 
-                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica', 'parens'].includes(item.tipo);
+                const ambPreg = ['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica', 'parens'].includes(item.tipo);
                 const ambOpcions = ambPreg && !!item.opcions;
-                const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2', 'taller'].includes(item.tipo) && !ambOpcions) ||
+                const numerico = ['teclear', 'multi', 'suma', 'resta', 'pas10'].includes(item.tipo) || (['tema1', 'sa2', 'taller', 'calcul'].includes(item.tipo) && !ambOpcions) ||
                     (item.tipo === 'parens' && !!item.maxXifres);
                 opFactorsEl.innerHTML = item.html || htmlOperacion(item.texto);
                 marcarCanviDeSigne();
@@ -6347,7 +6670,8 @@
                     hablar(PAS10_DITS);
                 }
                 opCardEl.classList.toggle('op-tema1-clau', item.modo === 'concepte');
-                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) && !item.html);
+                opCardEl.classList.toggle('op-cast-text', ['castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo) && !item.html);
+                opCardEl.classList.toggle('op-base', ['temps', 'engbase'].includes(item.tipo));
                 opCardEl.classList.toggle('op-cast-dibuix', ['castella', 'tecno'].includes(item.tipo) && !!item.html);
                 document.getElementById('tema1-panel').hidden = !ambOpcions;
                 document.getElementById('tema1-opcions').classList.toggle('sil', item.tipo === 'tonica');
@@ -6393,7 +6717,7 @@
                 keypad.style.display = numerico ? 'grid' : 'none';
                 vfBotones.hidden = item.tipo !== 'vf';
                 oralPanel.hidden = item.tipo !== 'oral';
-                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica', 'parens', 'frases'].includes(item.tipo);
+                document.getElementById('btn-no-ho-se').hidden = !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica', 'parens', 'frases'].includes(item.tipo);
                 if (item.tipo === 'paraules') pintarParaula();
                 if (item.tipo === 'lab') pintarLab();
                 document.getElementById('btn-pista').hidden = item.ayuda !== 'pista';
@@ -6409,9 +6733,10 @@
                 document.getElementById('progreso-barra').style.width = `${(sesion.hechos / sesion.total) * 100}%`;
                 if (item.previa) {
                     document.getElementById('btn-no-ho-se').hidden = true;
-                    mostrarCorreccion('📖 Abans de les preguntes, recorda-ho:', item.esperado, '', false);
+                    const targeta = BASES_TIPUS.includes(item.tipo);
+                    mostrarCorreccion(targeta ? '⭐ Aquesta, a poc a poc:' : '📖 Abans de les preguntes, recorda-ho:', targeta ? item.solucio : item.esperado, '', false);
                     mostrarPistaCorreccion();
-                    hablar(`${item.texto} ${item.esperado}. ${item.explica}`);
+                    if (!targeta) hablar(`${item.texto} ${item.esperado}. ${item.explica}`);
                 }
                 document.body.classList.toggle('mode-dificil', !!item.dificil);
                 if (bloqueActual().tipo === 'setmana' && !item.dificil) document.getElementById('game-badge-ciclo').textContent = infoBloque(bloqueActual()).nombre;
@@ -6466,7 +6791,7 @@
             const htmlOperacion = t => escaparHtml(t).replace(/[+−×]/g, c => `<span class="signe signe-${SIGNES[c]}">${c}</span>`);
             function marcarCanviDeSigne() {
                 const signe = (item.texto.match(/[+−×]/) || [null])[0];
-                const mixt = ['pas10', 'control'].includes(bloqueActual().tipo);
+                const mixt = ['pas10', 'control', 'calcul'].includes(bloqueActual().tipo);
                 const el = opFactorsEl.querySelector('.signe');
                 item.canviSigne = !!(mixt && sesion.ultimoSigne && signe !== sesion.ultimoSigne);
                 if (item.canviSigne && el) el.classList.add('signe-canvi');
@@ -6607,9 +6932,9 @@
                 const girada = !ok && item.tipo !== 'teclear' && esGirada(item.esperado, currentInput);
                 const extra = {};
                 if (girada) extra.girada = true;
-                if (['tema1', 'sa2', 'taller'].includes(item.tipo)) extra.modo = item.modo;
+                if (['tema1', 'sa2', 'taller', 'calcul'].includes(item.tipo)) extra.modo = item.modo;
                 if (item.taula) extra.taula = item.taula;
-                if (['sa2', 'taller'].includes(item.tipo)) { anotarTria(item.tipo, item, ok); if (!ok) tornaTria(item); }
+                if (['sa2', 'taller', 'calcul'].includes(item.tipo)) { anotarTria(item.tipo, item, ok); if (!ok) tornaTria(item); }
                 if (item.nivell !== undefined) { extra.nivell = item.nivell; extra.pas = item.pas; }
                 if (item.modo === 'arrel') extra.quadrat = item.quadrat;
                 if (item.tipo === 'tema1' && item.modo === 'roma') anotarRoma(item.fix, ok);
@@ -6630,13 +6955,15 @@
                     if (item.objetivo) sesion.objetivo.push({ ok, ms, pt: teclas.length ? teclas[0][0] : ms, rectifica: teclas.some(t => t[1] === 'back') });
                 }
                 registrar(item, currentInput, ok, ms, extra);
+                if (item.fix && item.fix.prova) return seguimProva();
 
                 if (ok) {
                     if (item.objetivo) hablar(fetSetmana().diccio);
+                    if (item.tipo === 'calcul' && item.fix.diccio) hablar(item.fix.diccio);
                     if (item.dificil) hablar(dificilDe(item).diccio);
                     celebrar(item.diu);
                 } else {
-                    const mates = item.tipo === 'teclear' ? item.texto : ['tema1', 'sa2', 'taller'].includes(item.tipo) ? item.solucio : `${item.texto} = ${item.esperado}`;
+                    const mates = item.tipo === 'teclear' ? item.texto : ['tema1', 'sa2', 'taller', 'calcul'].includes(item.tipo) ? item.solucio : `${item.texto} = ${item.esperado}`;
                     const titulo = girada ? '🔄 Les xifres són bones, però girades!' : '🌸 Gairebé! Fixa-t\'hi bé:';
                     mostrarCorreccion(titulo, mates, `Tu has posat: ${currentInput}`);
                     mostrarPistaCorreccion();
@@ -6648,7 +6975,7 @@
                 const el = document.getElementById('correction-pista');
                 let txt = '';
                 if (item.tipo === 'pas10' && item.clase === 'nou') txt = trucPas10(item);
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) txt = item.explica;
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo)) txt = item.explica;
                 if (item.objetivo) { txt = `Truc: ${fetSetmana().pista}`; hablar(fetSetmana().diccio); }
                 if (item.dificil) { txt = `Truc: ${dificilDe(item).pista}`; hablar(dificilDe(item).diccio); }
                 if (item.contraste) {
@@ -6656,6 +6983,10 @@
                     if (s) { txt = `Truc: ${s.pista}`; hablar(s.diccio); }
                 }
                 el.textContent = txt;
+                if (BASES_TIPUS.includes(item.tipo)) {
+                    el.innerHTML = txt = htmlExplicaBase(item);
+                    if (veuBase(item.fix)) hablar(veuBase(item.fix));
+                }
                 el.hidden = !txt;
             }
 
@@ -6678,7 +7009,7 @@
             // Tema 1 y castellano, elegir: si no es la buena, la solución explicada (como en las demás, se para en la primera que falla)
             function responderTema1(opcio) {
                 if (item && item.tipo === 'parens') return responderParens(opcio);
-                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo) || !item.opcions) return;
+                if (isEvaluating || !item || !['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo) || !item.opcions) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 const ok = opcio === item.esperado;
@@ -6690,6 +7021,8 @@
                 if (item.tipo === 'tonica' && !item.versions) { anotarTonica(item, ok); if (!ok) tornaTonica(item); }
                 registrar(item, opcio, ok, ms, item.tipo === 'catala' ? { modo: item.modo, opcions: item.opcions, intent: item.intent } : item.tipo === 'tonica' ? { modo: item.modo, opcions: item.opcions, escoltat: item.escoltat, ...(item.torna ? { torna: true } : {}) } : { modo: item.modo, opcions: item.opcions, ...(item.fix && item.fix.torna ? { torna: true } : {}) });
                 document.getElementById('tema1-panel').hidden = true;
+                if (item.fix && item.fix.prova) return seguimProva();
+                if (ok && item.tipo === 'engbase') hablar(item.veu);
                 if (ok) celebrar();
                 else if (item.tipo === 'angles' && hoy() >= ANGLES_COPIA_DES_DE) anglesACopiar(opcio);
                 else {
@@ -7104,7 +7437,7 @@
                 if (item && item.tipo === 'frases') return evaluarFrase(null);
                 if (item && item.tipo === 'lab') return evaluarLab(null);
                 if (item && item.tipo === 'parens') return responderParens(null);
-                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) return;
+                if (isEvaluating || !item || !['multi', 'suma', 'resta', 'vf', 'grafia', 'pas10', 'tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo)) return;
                 isEvaluating = true;
                 const ms = Math.round(performance.now() - tInicio);
                 if (item.tipo === 'catala' && item.intent === 1) return catalaAlFull(null, ms);
@@ -7118,12 +7451,13 @@
                     hablar(CATALA_VEU_PAPA);
                     return;
                 }
-                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'tonica'].includes(item.tipo)) {
+                if (['tema1', 'castella', 'catala', 'tecno', 'socials', 'bio', 'sa2', 'angles', 'musica', 'castu2', 'catdif', 'taller', 'clima', 'calcul', 'temps', 'engbase', 'tonica'].includes(item.tipo)) {
                     registrar(item, null, false, ms, { no_lo_se: true, modo: item.modo, ...(item.nivell !== undefined ? { nivell: item.nivell, pas: item.pas } : {}) });
                     if (item.tipo === 'tema1' && item.modo === 'roma') anotarRoma(item.fix, false);
                     if (item.tipo === 'socials') { anotarSocials(item, false); tornaSocials(item); }
                     if (item.tipo === 'bio') { anotarBio(item, false); tornaBio(item); }
                     if (TRIA_TIPUS.includes(item.tipo)) { anotarTria(item.tipo, item, false); tornaTria(item); }
+                    if (item.fix && item.fix.prova) return seguimProva();
                     if (item.tipo === 'angles' && item.veu) hablar(item.veu);
                     if (item.tipo === 'tonica') { if (!item.versions) { anotarTonica(item, false); tornaTonica(item); } hablar(item.versions ? item.paraula : item.veu); }
                     document.getElementById('tema1-panel').hidden = true;
@@ -7540,6 +7874,7 @@
                 const primeraTecla = teclas.length > 0 ? teclas[0][0] : null;
                 const detalle = { mision: sesion.mision.id, teclas, ...extra };
                 if (sesion.mision.id === CONTROL.id) detalle.control = true;
+                if (BASES_TIPUS.includes(it.tipo)) Object.assign(detalle, detallBase(it));
 
                 if (it.tipo === 'multi') {
                     // Las multiplicaciones tecleadas siguen en su tabla de siempre

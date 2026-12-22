@@ -79,7 +79,7 @@ async function simularSupabase(page, opciones = {}) {
         });
     }
     // Y con los múltiplos y divisores (SA2) y el inglés (desde el 13/11)
-    for (const c of ['sa2', 'angles']) {
+    for (const c of ['sa2', 'angles', 'calcul', 'temps', 'engbase']) {
         if (!opciones[c]) {
             await page.addInitScript(c => {
                 if (!localStorage.getItem('dojo_' + c)) localStorage.setItem('dojo_' + c, JSON.stringify({ pausa: true }));
