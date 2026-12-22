@@ -3093,7 +3093,9 @@
             }
             const htmlTaula = t => `<div class="titol">Taula del ${t}</div><div class="fila">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
                 .map(i => `<span><small>×${i}</small><b>${t * i}</b></span>`).join('')}</div>`;
-            const sa2Pendent = m => dojoNou(m) && hoy() >= SA2_DES_DE && !leerTria('sa2').pausa && itemsSa2().length > 0;
+            // 22/12 (papà): l'examen de la SA2 va ser el 18/12; a les vacances, fora de la missió (també de la missió a mitges).
+            const SA2_FINS = '2026-12-18';
+            const sa2Pendent = m => dojoNou(m) && hoy() >= SA2_DES_DE && hoy() <= SA2_FINS && !leerTria('sa2').pausa && itemsSa2().length > 0;
             const conSa2 = m => ({ ...m, bloques: [...m.bloques, { tipo: 'sa2' }] });
 
             // ---------- Anglès: la base (be, have got, com és) i l'email de la Unit 1 «All about me» (workbook, pàg. 8-15, foto 12/11) ----------
@@ -5392,7 +5394,7 @@
             // 18/11 (papà): el castellà de la U2 surt també de la missió que va quedar a mitges (la va parar just al castellà).
             // Es treu de la llista guardada i el número de bloc es corregeix perquè continuï on toca.
             function treuBlocsRetirats(p) {
-                const BLOCS_RETIRATS = ['castu2', 'clima'];
+                const BLOCS_RETIRATS = ['castu2', 'clima', ...(hoy() > SA2_FINS ? ['sa2'] : [])];
                 const ec = p.enCurso;
                 if (!ec || !Array.isArray(ec.bloques) || !ec.bloques.some(b => BLOCS_RETIRATS.includes(b.tipo))) return p;
                 const abans = ec.bloques.slice(0, ec.bloque || 0).filter(b => BLOCS_RETIRATS.includes(b.tipo)).length;
