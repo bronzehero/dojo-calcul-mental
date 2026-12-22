@@ -116,6 +116,8 @@ test.describe('Les bases', () => {
         await page.click('#btn-start-game');
         await page.click('#btn-intro-vamos');
         const contesta = async n => { for (const c of String(n)) await page.keyboard.press(c); await page.keyboard.press('Enter'); };
+        await expect(page.locator('#keypad')).toBeVisible();
+        await page.waitForTimeout(500); // el teclat no escolta fins que la pantalla és a punt
         let t = await actual(page);
         await contesta(t.esperado);
         await seguent(page, JSON.stringify(t));
