@@ -261,6 +261,21 @@ test.describe('Paraules', () => {
         expect(d.detalle.no_lo_se).toBe(true);
     });
 
+    test('si ja l\'havia escrit bé i toca «No ho sé», la paraula és bona', async ({ page }) => {
+        const envios = await preparar(page, '2026-10-18');
+        await page.click('#btn-start-game');
+        await page.click('#btn-intro-vamos');
+        await contestarBloqueNumerico(page);
+        await page.click('#btn-intro-vamos');
+        const paraula = (await page.locator('#paraula-gran').textContent()).trim();
+        await page.click('#btn-paraula-seguir');
+        await expect(page.locator('#btn-no-ho-se')).toBeVisible();
+        for (const c of paraula) await page.keyboard.press(c);
+        await page.click('#btn-no-ho-se');
+        await expect.poll(() => envios.filter(e => e.datos.modulo === 'paraules').length).toBeGreaterThan(0);
+        expect(envios.find(e => e.datos.modulo === 'paraules').datos).toMatchObject({ respuesta: paraula, correcta: true });
+    });
+
     test('des del 29/10, de castellà només coherencia i cohesión; el 29/10 cap de nova, el 30/10 noves però només en català', async ({ page }) => {
         const vista = { intro: '2026-10-22', dies: [], racha: 0, dominada: null, ultima: '2026-10-28' };
         const paraules = {
