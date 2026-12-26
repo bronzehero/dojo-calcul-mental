@@ -151,6 +151,44 @@ test.describe('Les bases', () => {
         expect(d).toHaveLength(9);
         expect(d.every(x => x.detalle.prova)).toBe(true);
     });
+    test('des del 27/12: la que falla torna amb els seus passos, i cada pas té la bona', async ({ page }) => {
+        await preparar(page, '2026-12-27', PROVAT);
+        const p = (t, i) => page.evaluate(([t, i]) => window.__passosBase(t, i).map(x => ({ preg: x.preg, bona: x.bona, altres: x.altres, titol: x.titol, veu: x.veu, pas: x.pas, torna: x.torna })), [t, i]);
+        expect((await p('calcul', 'r14-8')).map(x => [x.preg, x.bona])).toEqual([['10 − 8 = ?', '2'], ['14 − 10 = ?', '4'], ['14 − 8 = ?', '6']]);
+        expect((await p('calcul', 's9+9')).map(x => [x.preg, x.bona])).toEqual([['10 + 8 = ?', '18'], ['9 + 9 = ?', '18']]);
+        expect((await p('temps', 'mp7'))[0]).toMatchObject({ preg: 'juliol ➜ agost ➜ ?', bona: 'setembre', altres: ['octubre', 'novembre'], veu: 'Juliol, agost.' });
+        expect((await p('temps', 'da4'))[0]).toMatchObject({ preg: '? ➜ divendres ➜ dissabte', bona: 'dijous', veu: 'Divendres, dissabte.' });
+        const w = await p('engbase', 'w:they');
+        expect(w.map(x => x.bona)).toEqual(['are', 'were']);
+        for (const [t, i] of [['temps', 'mp11'], ['temps', 'ma0'], ['temps', 'dp6'], ['temps', 'da0'], ['engbase', 'w:My sister']])
+            for (const x of await p(t, i)) { expect(x.torna).toBe(true); expect(new Set([x.bona, ...x.altres]).size, `${i}: ${x.preg}`).toBe(3); }
+    });
+    test('des del 27/12: després de la prova, les encallades; i l\'anglès, un pis cada vegada', async ({ page }) => {
+        const hab = { 'r14-8': { c: 0, mal: 2, m: 0, v: '2026-12-26' }, x4x5: { c: 2, mal: 0, m: 0, v: '2026-12-26' } };
+        await preparar(page, '2026-12-27', { calcul: { hab }, engbase: { hab: { 'w:they': { c: 0, mal: 1, m: 0, v: '2026-12-26' }, 'p:she': { c: 0, mal: 1, m: 0, v: '2026-12-26' } } } });
+        const l = await page.evaluate(() => window.__itemsBase('calcul', 14, true).map(x => [x.op, !!x.prova]));
+        expect(l).toHaveLength(20);
+        expect(l.slice(17)).toEqual([['10 − 8', false], ['14 − 10', false], ['14 − 8', false]]);
+        const e = await page.evaluate(() => window.__itemsBase('engbase', 10, true).filter(x => !x.prova).map(x => x.id));
+        expect(e).toEqual(['p:she']);
+        expect((await page.evaluate(() => window.__idsEng())).every(i => /^[pb]:/.test(i))).toBe(true);
+        expect(await page.evaluate(() => window.__itemsBase('engbase', 10, false).length)).toBe(10);
+    });
+    test('un toc de menys de mig segon a «No ho sé» no compta', async ({ page }) => {
+        await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+        await preparar(page, '2026-12-28', PROVAT, { ...TOTS, calcul: false, temps: false, paraules: false });
+        await page.click('#btn-start-game');
+        await page.click('#btn-intro-vamos');
+        await expect.poll(() => actual(page)).toBeTruthy();
+        const fora = () => page.evaluate(() => { document.getElementById('btn-no-ho-se').click(); return getComputedStyle(document.getElementById('gentle-correction-box')).display; });
+        await expect(page.locator('#btn-no-ho-se')).toBeVisible();
+        await page.waitForTimeout(800);
+        expect(await fora()).not.toBe('none');
+        const abans = JSON.stringify(await actual(page));
+        await page.click('#btn-correction-continue');
+        await seguent(page, abans);
+        expect(await fora()).toBe('none');
+    });
     for (const [dia, hi] of [['2026-12-24', false], ['2026-12-27', false], ['2027-01-03', true], ['2027-01-04', true]]) {
         test(`la prova, el ${dia}: ${hi ? 'sí' : 'no'}`, async ({ page }) => {
             await preparar(page, dia, PROVAT);

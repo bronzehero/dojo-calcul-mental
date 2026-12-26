@@ -1125,6 +1125,7 @@
         .base-tira { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
         .base-tira span { display: flex; flex-direction: column; align-items: center; background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 8px; padding: 4px 0; }
         .base-tira b { font-size: 1.15rem; color: #7c6a99; } .base-tira small { font-size: 1.25rem; font-weight: 800; color: #3b2a5c; }
+        .base-veins { font-size: 1.5rem; font-weight: 700; } .base-veins .bona { background: #d1fae5; border-radius: 8px; padding: 2px 8px; }
         .base-llista { display: grid; gap: 5px; grid-template-columns: repeat(3, 1fr); font-size: 1.1rem; }
         .base-llista.dies { grid-template-columns: 1fr; max-width: 240px; margin: 0 auto; }
         .base-llista span { background: #f5f0ff; border: 1px solid #ddd0f5; border-radius: 8px; padding: 3px 8px; }
@@ -3996,13 +3997,49 @@
             function tornaBase(it) {
                 if (!sesion || !sesion.fijos || !it.fix || it.fix.torna || it.fix.prova) return;
                 const i = sesion.fijos.indexOf(it.fix);
-                sesion.fijos.splice(Math.min(i < 0 ? sesion.fijos.length : i + 4, sesion.fijos.length), 0, { ...it.fix, torna: true });
+                sesion.fijos.splice(Math.min(i < 0 ? sesion.fijos.length : i + 4, sesion.fijos.length), 0, ...ambPassos(it.fix));
                 sesion.total = sesion.fijos.length;
             }
+            // Des del 27/12: tornar a preguntar el mateix no n'hi ha prou (algunes no sortien cap dels dos dies). La que falla torna
+            // precedida dels seus passos, i cada pas és una pregunta: 14 − 8 → de 8 a 10 → de 10 a 14 → 14 − 8.
+            const PASSOS_DES_DE = '2026-12-27', ambPassosActiu = () => hoy() >= PASSOS_DES_DE;
+            function passosBase(f) {
+                const base = { id: f.id, m: f.m, bloc: f.bloc, torna: true, pas: true };
+                if (f.num && f.bloc === 3 && f.a > 10 && f.b < 10) {
+                    const x = 10 - f.b, y = f.a - 10;
+                    return [{ ...base, num: true, op: `10 − ${f.b}`, preg: `10 − ${f.b} = ?`, titol: `De ${f.b} fins a 10, quants en falten?`, bona: String(x), solucio: `10 − ${f.b} = ${x}`, explica: `Del ${f.b} al 10: ${x}.` },
+                        { ...base, num: true, op: `${f.a} − 10`, preg: `${f.a} − 10 = ?`, titol: `I de 10 fins a ${f.a}?`, bona: String(y), solucio: `${f.a} − 10 = ${y}`, explica: `Del 10 al ${f.a}: ${y}.` },
+                        { ...f, torna: true, titol: `${x} i ${y}: quants en total?` }];
+                }
+                if (f.num && f.bloc === 2 && f.a + f.b > 10 && Math.max(f.a, f.b) < 10) {
+                    const M = Math.max(f.a, f.b), m = Math.min(f.a, f.b), q = m - (10 - M);
+                    return [{ ...base, num: true, op: `10 + ${q}`, preg: `10 + ${q} = ?`, titol: `${M} i ${10 - M} fan 10, i en queden ${q}`, bona: String(10 + q), solucio: `10 + ${q} = ${10 + q}`, explica: `10 i ${q}: ${10 + q}.` },
+                        { ...f, torna: true, titol: `Igual que 10 + ${q}` }];
+                }
+                if (f.llista && /^[md][pa]/.test(f.id)) {
+                    const L = f.llista === 'mesos' ? MESOS : DIES, N = L.length, d = f.id[1] === 'p' ? 1 : -1, en = k => L[(f.de + k * d + 2 * N) % N];
+                    return [{ ...f, ...base, preg: d > 0 ? `${en(-1)} ➜ ${en(0)} ➜ ?` : `? ➜ ${en(0)} ➜ ${en(-1)}`, pregunta: d > 0 ? 'Quin ve ara?' : 'Quin hi falta davant?', altres: [en(2), en(3)],
+                        veu: d > 0 ? `${majus(en(-1))}, ${en(0)}.` : `${majus(en(0))}, ${en(-1)}.` }, { ...f, torna: true }];
+                }
+                // was / were surten de is / are: primer la frase d'ara i després la d'ahir
+                if (f.col === 'w') return [{ ...fitxaEng(`b:${f.id.slice(2)}`), ...base, bloc: 2 }, { ...f, torna: true }];
+                return [{ ...f, torna: true }];
+            }
+            const ambPassos = f => ambPassosActiu() ? passosBase(f) : [{ ...f, torna: true }];
+            // El dia de la prova, quan s'acaba, les que estan encallades, amb els seus passos. Les taules noves, no: les que encara
+            // no s'entrenen han de quedar com estan, que serveixen per comparar
+            function reforcBase(tipo) {
+                if (!ambPassosActiu()) return [];
+                const habs = habsBase(tipo), ids = Object.keys(habs).filter(i => habs[i].c === 0 && !novaDe(i) && (tipo !== 'engbase' || PISOS_ENG[0].includes(i)));
+                const fitxa = i => tipo === 'temps' ? fitxaTemps(i) : tipo === 'engbase' ? fitxaEng(i) : i[0] === 'x' ? fitxaCalcul('×', ...i.slice(1).split('x').map(Number))
+                    : fitxaCalcul(i[0] === 'r' ? '−' : '+', ...i.slice(1).split(/[-+]/).map(Number));
+                return ids.sort((a, b) => habs[b].mal - habs[a].mal || (a[0] === 'r' ? -1 : 1) - (b[0] === 'r' ? -1 : 1)).slice(0, { calcul: 3, temps: 2, engbase: 4 }[tipo]).flatMap(i => passosBase(fitxa(i)));
+            }
+            const metodeBase = (tipo, f) => ambPassosActiu() && (tipo === 'calcul' && f.bloc !== 1 ? 'passos' : f.col === 'w' ? 'lligam' : null) || METODES_BASE[tipo][f.m || 0];
             const METODES_BASE = { calcul: ['dibuix', 'salts', 'germanes'], temps: ['tira', 'truc', 'moment'], engbase: ['taula', 'cantarella', 'catala'] };
             const detallBase = it => {
                 const f = it.fix || {}, h = habsBase(it.tipo)[f.id];
-                return { hab: f.id, metode: METODES_BASE[it.tipo][f.m || 0], capsa: it.capsaAbans ?? (h ? h.c : 0), modo: it.modo, ...(f.torna ? { torna: true } : {}), ...(f.rep ? { rep: true } : {}), ...(f.prova ? { prova: true } : {}) };
+                return { hab: f.id, metode: metodeBase(it.tipo, f), capsa: it.capsaAbans ?? (h ? h.c : 0), modo: it.modo, ...(f.torna ? { torna: true } : {}), ...(f.pas ? { pas: true } : {}), ...(f.rep ? { rep: true } : {}), ...(f.prova ? { prova: true } : {}) };
             };
 
             // CÀLCUL. Dues taules en marxa alhora com a molt, entremig de les que ja sap; sumes i restes que passen del 10.
@@ -4118,7 +4155,12 @@
             const itemsTemps = (n = BASES_N.temps[0]) => shuffle(triaHabilitats(habsBase('temps'), ordreTemps, n, 3)).map(fitxaTemps);
             function dibuixTemps(f) {
                 if (f.llista) {
-                    const L = f.llista === 'mesos' ? MESOS : DIES;
+                    const L = f.llista === 'mesos' ? MESOS : DIES, N = L.length;
+                    // La llista sencera ja no ha servit: només els tres veïns, en ordre
+                    if (ambPassosActiu() && f.m && f.a !== f.de) {
+                        const mig = f.id[1] === 'p' ? [f.de + N - 1, f.de, f.a] : [f.a, f.de, f.de + 1];
+                        return `<div class="base-veins">${mig.map(i => `<span class="${i % N === f.a ? 'bona' : ''}">${L[i % N]}</span>`).join(' ➜ ')}</div><div>Digues els tres seguits, fluixet.</div>`;
+                    }
                     return `<div class="base-llista ${f.llista}">${L.map((x, i) => `<span class="${i === f.a ? 'bona' : i === f.de ? 'de' : ''}">${f.llista === 'mesos' ? `<small>${i + 1}</small> ` : ''}${x}</span>`).join('')}</div>`;
                 }
                 const m = METODES_BASE.temps[f.m];
@@ -4164,11 +4206,21 @@
                 return { ...base, bloc: { b: 2, w: 3, h: 5 }[k], preg: `${h && h.c >= 2 ? '' : ENG_QUI[p][0] + ' '}${ab}___${de}`, pregunta: k === 'w' ? '⏪ Ahir' : k === 'b' ? '⏺️ Ara' : 'Què té?', bona: forma, altres,
                     veu: `[en] ${ab}${forma}${de}`, solucio: ab + forma + de, qui: p, col: k };
             }
-            const itemsEngbase = (n = BASES_N.engbase[0]) => shuffle(triaHabilitats(habsBase('engbase'), ordreEng, n, 3)).map(fitxaEng);
+            // Des del 27/12, un pis cada vegada: primer qui és i am / is / are; quan surt, was / were; al final, his / her i has / have.
+            const PISOS_ENG = [ordreEng.filter(i => /^[pb]:/.test(i) && !ENG_NOMS[i.slice(2)]), ordreEng.filter(i => /^w:/.test(i) || (/^b:/.test(i) && ENG_NOMS[i.slice(2)])), ordreEng.filter(i => /^[sh]:/.test(i))];
+            function idsEng() {
+                if (!ambPassosActiu()) return ordreEng;
+                const habs = habsBase('engbase'), sap = pis => pis.filter(i => habs[i] && habs[i].c >= 2).length >= pis.length * .7;
+                return [PISOS_ENG[0], ...(sap(PISOS_ENG[0]) ? [PISOS_ENG[1], ...(sap(PISOS_ENG[1]) ? [PISOS_ENG[2]] : [])] : [])].flat();
+            }
+            window.__idsEng = idsEng; window.__passosBase = (tipo, id) => passosBase(tipo === 'temps' ? fitxaTemps(id) : tipo === 'engbase' ? fitxaEng(id) : fitxaCalcul(id[0] === 'r' ? '−' : '+', ...id.slice(1).split(/[-+]/).map(Number)));
+            const itemsEngbase = (n = BASES_N.engbase[0]) => shuffle(triaHabilitats(habsBase('engbase'), idsEng(), n, 3)).map(fitxaEng);
             const ENG_CANTARELLA = { b: '[en] I am. You are. He is. She is. It is. We are. They are.', w: '[en] I was. You were. He was. She was. It was. We were. They were.', h: '[en] I have got. You have got. He has got. She has got. It has got. We have got. They have got.' };
             function dibuixEng(f) {
                 if (f.seu) return `<div>${{ His: "👦 his = d'ell", Her: "👧 her = d'ella", "He's": "👦 he's = he is: ell és", "She's": "👧 she's = she is: ella és" }[f.seu]}</div>`;
-                if (!f.col) return `<div class="base-qui">${Object.entries(ENG_QUI).map(([q, x]) => `<span class="${q === f.qui ? 'bona' : ''}">${x[0]} <b>${q}</b></span>`).join('')}</div>`;
+                if (!f.col) return `<div class="base-qui">${Object.entries(ENG_QUI).map(([q, x]) => `<span class="${q === f.qui ? 'bona' : ''}">${x[0]} <b>${q}</b></span>`).join('')}</div>${ambPassosActiu() ? { she: '<div class="base-veins">👧 she ➜ «xi» de xica</div>', he: '<div class="base-veins">👦 he ➜ h d\'home</div>' }[f.qui] || '' : ''}`;
+                // was surt de is, i were surt de are: s'assemblen
+                if (ambPassosActiu() && f.col === 'w') return `<div class="base-families"><div class="${f.bona === 'was' ? 'bona' : ''}"><span>i<b>s</b></span>➜<span>wa<b>s</b></span></div><div class="${f.bona === 'were' ? 'bona' : ''}"><span>a<b>re</b></span>➜<span>we<b>re</b></span></div></div><div>${escaparHtml(f.solucio)}</div>`;
                 if (METODES_BASE.engbase[f.m] === 'catala') return `<div>${escaparHtml(f.bona)} = ${ENG_CA[f.bona]}</div>`;
                 if (METODES_BASE.engbase[f.m] === 'cantarella') return `<div>🎵 ${escaparHtml(ENG_CANTARELLA[f.col].slice(5))}</div><div>Digues-la amb la veu, amb ritme.</div>`;
                 const i = { b: 2, w: 3, h: 4 }[f.col], formes = [...new Set(Object.values(ENG_QUI).map(x => x[i]))];
@@ -4193,7 +4245,7 @@
                 for (let i = 0; i < 40; i++) { l = shuffle(PROVA_BASES[tipo]()); if (l.every((x, j) => !j || x.bona !== l[j - 1].bona)) break; }
                 return l.map(x => ({ ...x, prova: true, ...(x.num ? { titol: '' } : {}) }));
             }
-            const itemsBase = (tipo, n, prova) => prova ? itemsProva(tipo) : ({ calcul: itemsCalcul, temps: itemsTemps, engbase: itemsEngbase }[tipo])(n);
+            const itemsBase = (tipo, n, prova) => prova ? [...itemsProva(tipo), ...reforcBase(tipo)] : ({ calcul: itemsCalcul, temps: itemsTemps, engbase: itemsEngbase }[tipo])(n);
             const PROVA_INSTR = "Avui, una prova curta per saber què practicarem. No et diré si està bé o no: contesta tranquil·la, i si no ho saps, prem «No ho sé».";
             // A la prova, ni bé ni malament: apuntada i la següent
             function seguimProva() {
@@ -4526,7 +4578,7 @@
                 { id: 'es-cohesion', idioma: 'es', marca: 'co[h]esi[ó]n', frase: 'Falla la cohesión: faltan conectores.', truc: 'Empieza como cohete: co, he. Y acaba con s, como en catalán: cohesió.', catala: { ca: 'cohesió', es: 'cohesió[n]' } },
                 { id: 'es-coherencia', idioma: 'es', marca: 'co[h]erencia', frase: 'Falla la coherencia: se va del tema.', truc: 'Empieza como cohete: co, he. Sin tilde.', catala: { ca: 'coher[è]ncia', es: 'coher[e]ncia' } },
                 { id: 'ca-perque', idioma: 'ca', marca: 'perqu[è]', frase: 'No vinc perquè plou.', truc: 'Acaba amb è oberta: perquè.' },
-                { id: 'ca-tambe', idioma: 'ca', marca: 'ta[m]b[é]', frase: 'Jo també vull venir.', truc: 'Abans de b, sempre m. I acaba amb é tancada.' },
+                { id: 'ca-tambe', idioma: 'ca', marca: 'ta[m]b[é]', frase: 'Jo també vull venir.', truc: 'Abans de b, sempre m. I acaba amb é tancada.', gruix: 'tan + b[é] = tamb[é]' },
                 { id: 'ca-hem', idioma: 'ca', marca: '[h]em', frase: 'Avui hem après moltes coses.', truc: 'Del verb haver, amb h: he, has, ha, hem, heu, han.',
                   familia: { verb: 'haver', serie: ['he', 'has', 'ha', 'hem', 'heu', 'han'], veu: "Ve del verb haver, i tota la família porta hac: he, has, ha, hem, heu, han. Escriu la que falta." } },
                 { id: 'ca-lhora', idioma: 'ca', marca: "l'[h]ora", frase: "Ja és l'hora del pati.", truc: "Hora va amb h. Davant de h, l'apòstrof: l'hora." },
@@ -4534,7 +4586,7 @@
                 { id: 'ca-necessitem', idioma: 'ca', marca: 'ne[c]e[ss]item', frase: 'Necessitem més temps.', truc: 'Ne, ce, ssi, tem: primer c, després dues s.' },
                 { id: 'ca-classe', idioma: 'ca', marca: 'cla[ss]e', frase: 'Entrem a classe.', truc: 'La s forta entre dues vocals són dues s: classe.' },
                 { id: 'ca-cervell', idioma: 'ca', marca: '[c]er[v]ell', frase: 'El cervell treballa molt.', truc: 'Comença amb c. I acaba com vell, amb v: cer, vell.' },
-                { id: 'ca-historia', idioma: 'ca', marca: '[h]ist[ò]ria', frase: "M'agrada la història.", truc: 'Amb h, com en castellà. I la o porta accent: història.' },
+                { id: 'ca-historia', idioma: 'ca', marca: '[h]ist[ò]ria', frase: "M'agrada la història.", truc: 'Amb h, com en castellà. I la o porta accent: història.', gruix: 'hist[òria] · mem[òria] · gl[òria] · vict[òria]' },
                 { id: 'ca-ciencies', idioma: 'ca', marca: '[c]i[è]n[c]i[e]s', frase: 'Demà tinc examen de ciències.', truc: 'Amb c, com en castellà. En català acaba en ies: ciències.' },
                 { id: 'ca-anar', idioma: 'ca', marca: 'ana[r]', frase: 'Vull anar al cine.', truc: 'Els verbs acaben amb r, encara que no soni: anar, menjar, jugar.' },
                 { id: 'ca-principi', idioma: 'ca', marca: 'prin[c]i[p]i', frase: 'Al principi no ho entenia.', truc: 'Amb c, com principio en castellà: principi.' },
@@ -5264,7 +5316,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-22c';
+            const VERSIO_APP = '2026-12-26a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -7238,7 +7290,8 @@
                     tu.hidden = false;
                     tu.textContent = 'Copia-la mirant-la. En verd, les lletres que ja tenies.';
                     document.getElementById('paraula-truc').textContent = w.truc;
-                    document.getElementById('paraula-parella').hidden = true;
+                    document.getElementById('paraula-parella').hidden = !w.gruix;
+                    document.getElementById('paraula-parella').innerHTML = w.gruix ? htmlMarca(w.gruix) : '';
                     document.getElementById('btn-paraula-seguir').hidden = true;
                     gentleBox.style.display = 'none';
                     opFeedbackEl.innerHTML = '';
@@ -7337,6 +7390,11 @@
                     acabarParaula(true);
                     return;
                 }
+                // Des del 27/12: copiar-la no és recordar-la. La que falla torna al final, de memòria
+                if (ambPassosActiu() && item.fase === 'recorda' && item.intent === 1 && sesion.fijos) {
+                    sesion.fijos.push({ w: item.w, fase: 'final' });
+                    sesion.total = sesion.fijos.length;
+                }
                 playFeedbackSound(false);
                 item.ultima = resposta;
                 item.intent++;
@@ -7433,6 +7491,8 @@
 
             // "No ho sé": se le enseña la respuesta sin sonido de error; se guarda aparte de los fallos
             function noHoSe() {
+                // Un toc de menys de mig segon és el dit de la pantalla d'abans, no una resposta (26/12)
+                if (item && !navigator.webdriver && performance.now() - tInicio < 500) return; // les proves automàtiques toquen a l'instant
                 if (item && item.tipo === 'paraules') {
                     // Si ja l'havia escrit bé i toca «No ho sé» en lloc de «Comprova», la paraula és bona
                     const escrit = currentInput.trim();
