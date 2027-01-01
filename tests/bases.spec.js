@@ -174,6 +174,66 @@ test.describe('Les bases', () => {
         expect((await page.evaluate(() => window.__idsEng())).every(i => /^[pb]:/.test(i))).toBe(true);
         expect(await page.evaluate(() => window.__itemsBase('engbase', 10, false).length)).toBe(10);
     });
+    test('el número del mes torna comptant des dels dos d\'abans', async ({ page }) => {
+        await preparar(page, '2027-01-02', PROVAT);
+        const p = i => page.evaluate(i => window.__passosBase('temps', i).map(x => ({ preg: x.preg, bona: x.bona, altres: x.altres, veu: x.veu })), i);
+        const l = await p('mn7');
+        expect(l).toHaveLength(2);
+        expect(l[0]).toEqual({ preg: '6 = juny ➜ 7 = juliol ➜ 8 = ?', bona: 'agost', altres: ['setembre', 'octubre'], veu: 'Juny, juliol.' });
+        expect((await p('mn11'))[0]).toMatchObject({ bona: 'desembre', altres: ['gener', 'febrer'] });
+        expect(await p('mn0')).toHaveLength(1);
+    });
+    for (const [dia, tria] of [['2027-01-01', false], ['2027-01-02', true]]) {
+        test(`paraules, si només falla l'accent, primer el tria: ${dia} ${tria ? 'sí' : 'no'}`, async ({ page }) => {
+            const w = { 'ca-historia': { intro: '2026-11-04', dies: [], racha: 0, dominada: null, ultima: '2026-12-27' } };
+            const envios = await preparar(page, dia, { ...PROVAT, paraules: { w }, plan: { hechas: PLAN_ACABAT, extras: EXTRES_FETES,
+                enCurso: { id: 10, bloque: 0, fecha: dia, bloques: [{ tipo: 'paraules' }] } } });
+            const par = () => page.evaluate(() => window.__paraulaActual());
+            const escriu = async t => { for (const c of t) await page.click(`#teclat-lletres [data-tecla="${c}"]`); await page.click('#btn-dictat-fet'); };
+            await page.click('#btn-start-game');
+            await page.click('#btn-intro-vamos');
+            // Fins a història (les altres, si n'hi ha, bé)
+            let fet = false;
+            for (let i = 0; i < 30; i++) {
+                await expect.poll(par).toBeTruthy();
+                const p = await par();
+                if (p.id === 'ca-historia' && p.fase === 'recorda') { await escriu('historia'); fet = true; break; }
+                if (p.etapa === 'mira') await page.click('#btn-paraula-seguir');
+                const abans = JSON.stringify(await par());
+                await escriu(p.paraula);
+                await expect.poll(async () => JSON.stringify(await par())).not.toBe(abans);
+            }
+            expect(fet).toBe(true);
+            await expect.poll(async () => (await par()).etapa).toBe(tria ? 'accent' : 'copia');
+            if (!tria) return expect(page.locator('#paraula-accent')).toBeHidden();
+            await expect(page.locator('#paraula-gran')).toHaveText('hist_ria');
+            await expect(page.locator('#dictat-panel')).toBeHidden();
+            await expect(page.locator('#paraules-panel')).not.toContainText('història');
+            await page.click('#paraula-accent [data-lletra="ó"]');
+            expect((await par()).etapa).toBe('copia');
+            await expect(page.locator('#paraula-gran')).toHaveText('història');
+            await expect(page.locator('#paraula-accent')).toBeHidden();
+            await escriu('història');
+            // Al final: tria, la mira, la tapa i l'escriu
+            for (let i = 0; i < 30; i++) {
+                await expect.poll(async () => { const p = await par(); return !!p && p.etapa !== 'copia'; }).toBe(true);
+                const p = await par();
+                if (p.id === 'ca-historia' && p.fase === 'final') break;
+                if (p.etapa === 'mira') await page.click('#btn-paraula-seguir');
+                const abans = JSON.stringify(await par());
+                await escriu(p.paraula);
+                await expect.poll(async () => JSON.stringify(await par())).not.toBe(abans);
+            }
+            expect(await par()).toMatchObject({ id: 'ca-historia', fase: 'final', etapa: 'accent' });
+            await page.click('#paraula-accent [data-lletra="ò"]');
+            expect((await par()).etapa).toBe('mira');
+            await page.click('#btn-paraula-seguir');
+            await expect(page.locator('#paraules-panel')).toBeHidden();
+            await escriu('història');
+            const d = envios.filter(e => e.datos.modulo === 'paraules' && e.datos.item === 'ca-historia').map(e => [e.datos.detalle.fase, e.datos.respuesta, e.datos.correcta]);
+            expect(d).toEqual([['recorda', 'historia', false], ['accent', 'ó', false], ['recorda', 'història', true], ['accent', 'ò', true], ['final', 'història', true]]);
+        });
+    }
     test('un toc de menys de mig segon a «No ho sé» no compta', async ({ page }) => {
         await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
         await preparar(page, '2026-12-28', PROVAT, { ...TOTS, calcul: false, temps: false, paraules: false });

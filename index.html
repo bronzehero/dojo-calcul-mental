@@ -1304,6 +1304,7 @@
                         <div id="paraula-gran" class="paraula-gran"></div>
                         <div id="paraula-truc" class="paraula-truc"></div>
                         <div id="paraula-parella" class="paraula-parella" hidden></div>
+                        <div id="paraula-accent" class="lab-opcions" hidden></div>
                         <button id="btn-escoltar-paraula" class="btn-subtle btn-escoltar-dictat">🔊 Torna-ho a escoltar</button>
                         <button id="btn-paraula-seguir" class="btn-action btn-paraula-seguir">Ja la tinc! Tapa-la 🙈</button>
                     </div>
@@ -4016,6 +4017,11 @@
                     return [{ ...base, num: true, op: `10 + ${q}`, preg: `10 + ${q} = ?`, titol: `${M} i ${10 - M} fan 10, i en queden ${q}`, bona: String(10 + q), solucio: `10 + ${q} = ${10 + q}`, explica: `10 i ${q}: ${10 + q}.` },
                         { ...f, torna: true, titol: `Igual que 10 + ${q}` }];
                 }
+                // El número d'un mes, comptant des dels dos d'abans
+                if (/^mn/.test(f.id) && f.de > 1) {
+                    const L = MESOS, n = f.de;
+                    return [{ ...f, ...base, preg: `${n - 1} = ${L[n - 2]} ➜ ${n} = ${L[n - 1]} ➜ ${n + 1} = ?`, pregunta: 'Quin ve ara?', altres: [L[(n + 1) % 12], L[(n + 2) % 12]], veu: `${majus(L[n - 2])}, ${L[n - 1]}.` }, { ...f, torna: true }];
+                }
                 if (f.llista && /^[md][pa]/.test(f.id)) {
                     const L = f.llista === 'mesos' ? MESOS : DIES, N = L.length, d = f.id[1] === 'p' ? 1 : -1, en = k => L[(f.de + k * d + 2 * N) % N];
                     return [{ ...f, ...base, preg: d > 0 ? `${en(-1)} ➜ ${en(0)} ➜ ?` : `? ➜ ${en(0)} ➜ ${en(-1)}`, pregunta: d > 0 ? 'Quin ve ara?' : 'Quin hi falta davant?', altres: [en(2), en(3)],
@@ -5316,7 +5322,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2026-12-26a';
+            const VERSIO_APP = '2027-01-01a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
@@ -6475,9 +6481,9 @@
                 }
                 if (tipo === 'lab') return crearItemLab();
                 if (tipo === 'paraules') {
-                    const { w, fase } = sesion.fijos[sesion.hechos];
-                    return { tipo, w, fase, paraula: w.paraula, texto: w.paraula, clave: w.id, esperado: w.paraula,
-                        etapa: fase === 'nova' ? 'mira' : 'escriu', intent: 1, escoltat: 0, mirat_ms: null, ultima: null };
+                    const { w, fase, accent } = sesion.fijos[sesion.hechos];
+                    return { tipo, w, fase, accent, paraula: w.paraula, texto: w.paraula, clave: w.id, esperado: w.paraula,
+                        etapa: accent ? 'accent' : fase === 'nova' ? 'mira' : 'escriu', intent: 1, escoltat: 0, mirat_ms: null, ultima: null };
                 }
                 if (tipo === 'xifra') {
                     const { x, altra, buenaIzq } = sesion.fijos[sesion.hechos];
@@ -7273,8 +7279,51 @@
             }
 
             // PARAULES: mirar (las nuevas) → escribir de memoria → si no sale, mirarla otra vez y volver a escribirla (hasta 3 veces)
+            // Des del 2/1: si les lletres hi són i només falla l'accent, primer el tria (ò / ó) i després l'escriu. Només es veu
+            // la paraula amb el forat, mai sencera amb l'accent equivocat. El primer intent del dia continua sent de memòria.
+            const ACCENT_TRIA_DES_DE = '2027-01-02';
+            const ACCENT_PARELLA = { 'ò': 'ó', 'ó': 'ò', 'è': 'é', 'é': 'è' };
+            const lletraAccent = w => w.idioma === 'ca' ? [...w.paraula].find(c => ACCENT_PARELLA[c]) : undefined;
+            const fallaAccent = (w, resposta) => hoy() >= ACCENT_TRIA_DES_DE && !!resposta && !!lletraAccent(w)
+                && resposta !== w.paraula && senseAccent(resposta) === senseAccent(w.paraula);
+            function pintarTriaAccent() {
+                const w = item.w, bona = lletraAccent(w);
+                opFactorsEl.textContent = `✍️ ${NOM_IDIOMA[w.idioma]}`;
+                document.getElementById('paraules-panel').hidden = false;
+                document.getElementById('dictat-panel').hidden = true;
+                document.getElementById('btn-no-ho-se').hidden = true;
+                document.getElementById('paraula-familia').hidden = true;
+                document.getElementById('paraula-parella').hidden = true;
+                document.getElementById('btn-paraula-seguir').hidden = true;
+                document.getElementById('btn-escoltar-paraula').hidden = false;
+                document.getElementById('paraula-gran').textContent = w.paraula.replace(bona, '_');
+                document.getElementById('paraula-tu').hidden = true;
+                document.getElementById('paraula-truc').textContent = 'Quina hi va?';
+                const op = document.getElementById('paraula-accent');
+                op.hidden = false;
+                op.innerHTML = [bona, ACCENT_PARELLA[bona]].sort().map(c => `<button class="lab-opcio" data-lletra="${c}">${c}</button>`).join('');
+                gentleBox.style.display = 'none';
+                opFeedbackEl.innerHTML = '';
+                isEvaluating = false;
+                tInicio = performance.now();
+                hablar(veuDicta(w));
+            }
+            function triarAccent(lletra) {
+                if (!item || item.tipo !== 'paraules' || item.etapa !== 'accent') return;
+                const bona = lletraAccent(item.w);
+                if (!enPrueba()) guardarEvento({ modulo: 'paraules', item: item.w.id, esperado: bona, respuesta: lletra, correcta: lletra === bona,
+                    tiempo_ms: Math.round(performance.now() - tInicio), primera_tecla_ms: null,
+                    detalle: { mision: sesion.mision.id, fase: 'accent', de: item.fase, intent: item.intent, idioma: item.w.idioma } });
+                callarVeu();
+                // Al primer repàs, la còpia; al final, la veu sencera, la tapa i l'escriu
+                item.etapa = item.fase === 'final' ? 'mira' : 'copia';
+                pintarParaula();
+            }
+
             function pintarParaula() {
                 const w = item.w;
+                if (item.etapa === 'accent') return pintarTriaAccent();
+                document.getElementById('paraula-accent').hidden = true;
                 if (item.etapa === 'copia') {
                     opFactorsEl.textContent = `✍️ ${NOM_IDIOMA[w.idioma]}`;
                     const pp = document.getElementById('paraules-panel'), dp = document.getElementById('dictat-panel');
@@ -7392,14 +7441,14 @@
                 }
                 // Des del 27/12: copiar-la no és recordar-la. La que falla torna al final, de memòria
                 if (ambPassosActiu() && item.fase === 'recorda' && item.intent === 1 && sesion.fijos) {
-                    sesion.fijos.push({ w: item.w, fase: 'final' });
+                    sesion.fijos.push({ w: item.w, fase: 'final', ...(fallaAccent(item.w, resposta) ? { accent: true } : {}) });
                     sesion.total = sesion.fijos.length;
                 }
                 playFeedbackSound(false);
                 item.ultima = resposta;
                 item.intent++;
                 if (paraulesAmbCopia() && !enFamilia) {
-                    item.etapa = 'copia';
+                    item.etapa = fallaAccent(item.w, resposta) && !item.accent ? 'accent' : 'copia';
                     return pintarParaula();
                 }
                 // Primer, dins de la seva família (un cop per paraula i dia); si tampoc surt, mirar-la com sempre
@@ -8712,6 +8761,7 @@
                 hablar(item.tipo === 'accent' ? veuAccent([item.paraula, item.frase]) : item.tipo !== 'paraules' ? veuDictat([item.paraula, item.frase]) : item.etapa === 'familia' ? veuFamilia(item.w) : veuDicta(item.w));
             });
             document.getElementById('btn-paraula-seguir').addEventListener('click', seguirParaula);
+            document.getElementById('paraula-accent').addEventListener('click', e => { const b = e.target.closest('.lab-opcio'); if (b) triarAccent(b.dataset.lletra); });
             // Laboratori de paraules
             document.getElementById('lab-opcions').addEventListener('click', (e) => {
                 const btn = e.target.closest('button');
