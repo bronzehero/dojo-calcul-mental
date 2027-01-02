@@ -183,6 +183,19 @@ test.describe('Les bases', () => {
         expect((await p('mn11'))[0]).toMatchObject({ bona: 'desembre', altres: ['gener', 'febrer'] });
         expect(await p('mn0')).toHaveLength(1);
     });
+    test("l'hora de la tarda torna comptant des de les dues d'abans, i la veu ja hi és", async ({ page }) => {
+        await preparar(page, '2027-01-02', PROVAT);
+        const p = i => page.evaluate(i => window.__passosBase('temps', i).map(x => ({ preg: x.preg, bona: x.bona, altres: x.altres, veu: x.veu })), i);
+        const l = await p('h20');
+        expect(l).toHaveLength(2);
+        expect(l[0]).toEqual({ preg: '18:00 = 6 ➜ 19:00 = 7 ➜ 20:00 = ?', bona: 'Les 8 del vespre', altres: ['Les 9 del vespre', 'Les 10 del vespre'], veu: 'Les dinou són les set de la tarda.' });
+        expect(l[1].preg).toBe('🕒 20:00');
+        for (let n = 15; n <= 23; n++) {
+            const [pas] = await p(`h${n}`);
+            expect(new Set([pas.bona, ...pas.altres]).size).toBe(3);
+        }
+        expect(await p('h13')).toHaveLength(1);
+    });
     for (const [dia, tria] of [['2027-01-01', false], ['2027-01-02', true]]) {
         test(`paraules, si només falla l'accent, primer el tria: ${dia} ${tria ? 'sí' : 'no'}`, async ({ page }) => {
             const w = { 'ca-historia': { intro: '2026-11-04', dies: [], racha: 0, dominada: null, ultima: '2026-12-27' } };

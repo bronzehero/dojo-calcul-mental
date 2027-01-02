@@ -4022,6 +4022,12 @@
                     const L = MESOS, n = f.de;
                     return [{ ...f, ...base, preg: `${n - 1} = ${L[n - 2]} ➜ ${n} = ${L[n - 1]} ➜ ${n + 1} = ?`, pregunta: 'Quin ve ara?', altres: [L[(n + 1) % 12], L[(n + 2) % 12]], veu: `${majus(L[n - 2])}, ${L[n - 1]}.` }, { ...f, torna: true }];
                 }
+                // Una hora de la tarda, comptant des de les dues d'abans: 18:00 = 6 ➜ 19:00 = 7 ➜ 20:00 = ?
+                if (/^h\d+$/.test(f.id) && f.h > 14) {
+                    const n = f.h, diu = x => hora12(n).replace(/^\S+ \d+/, `${x === 1 ? 'La' : 'Les'} ${x}`);
+                    return [{ ...f, ...base, preg: `${n - 2}:00 = ${n - 14} ➜ ${n - 1}:00 = ${n - 13} ➜ ${n}:00 = ?`, altres: [n - 11, n - 10].map(x => diu(x > 12 ? x - 12 : x)),
+                        veu: fitxaTemps(`h${n - 1}`).veuBona }, { ...f, torna: true }];
+                }
                 if (f.llista && /^[md][pa]/.test(f.id)) {
                     const L = f.llista === 'mesos' ? MESOS : DIES, N = L.length, d = f.id[1] === 'p' ? 1 : -1, en = k => L[(f.de + k * d + 2 * N) % N];
                     return [{ ...f, ...base, preg: d > 0 ? `${en(-1)} ➜ ${en(0)} ➜ ?` : `? ➜ ${en(0)} ➜ ${en(-1)}`, pregunta: d > 0 ? 'Quin ve ara?' : 'Quin hi falta davant?', altres: [en(2), en(3)],
@@ -5322,7 +5328,7 @@
             // i no tornava ni tocant la pantalla. Ara la veu surt per un <audio> (com un vídeo: l'iPad no el talla i sona
             // encara que estigui en silenci); si l'iPad no el deixa sonar, pel Web Audio; i si tampoc, la veu del sistema.
             // Cada cosa que falla queda apuntada (mòdul «veu») per poder-ho mirar des d'aquí.
-            const VERSIO_APP = '2027-01-01a';
+            const VERSIO_APP = '2027-01-02a';
             const SILENCI_WAV = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
             const veuEl = new Audio();
             veuEl.preload = 'auto';
